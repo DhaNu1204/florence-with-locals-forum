@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { mainSiteUrl, reviewProfiles } from "@/lib/constants/business";
 
 export function Footer() {
   return (
@@ -33,11 +34,8 @@ export function Footer() {
           <div className="min-w-0">
             <h3 className="font-heading text-xl font-semibold">Connect</h3>
             <ul className="mt-2 space-y-2">
-              <FooterLink
-                href="https://florencewithlocals.com"
-                external
-              >
-                Florence With Locals (Main Site)
+              <FooterLink href={mainSiteUrl("/tours", "footer")} external>
+                Book a Tour (Main Site)
               </FooterLink>
               <FooterLink href="https://www.facebook.com/florencewithlocals" external>
                 <span className="inline-flex items-center gap-1.5">
@@ -57,6 +55,16 @@ export function Footer() {
                   <span className="text-warm-cream/40">471</span>
                 </span>
               </FooterLink>
+              {reviewProfiles.map((p) => (
+                <FooterLink key={p.id} href={p.url} external>
+                  <span className="inline-flex items-center gap-1.5">
+                    {p.name} reviews
+                    <span className="text-warm-cream/40">
+                      {p.rating.toFixed(1)}★
+                    </span>
+                  </span>
+                </FooterLink>
+              ))}
             </ul>
           </div>
         </div>

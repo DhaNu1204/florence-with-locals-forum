@@ -12,6 +12,8 @@ import { PostsList } from "./PostsList";
 import { ThreadPhotos } from "@/components/forum/ThreadPhotos";
 import { PhotoWithUploader } from "@/types";
 import { SocialSidebar } from "@/components/layout/SocialSidebar";
+import { RelatedTours } from "@/components/forum/RelatedTours";
+import { pickRelatedTours } from "@/lib/utils/relatedTours";
 import type { ReplyListItem } from "@/app/actions/post-actions";
 
 interface PageProps {
@@ -423,6 +425,12 @@ export default async function ThreadPage({ params }: PageProps) {
             <ThreadPhotos photos={threadPhotos} />
           </div>
         )}
+
+        {/* Related tours on the main site */}
+        <RelatedTours
+          tours={pickRelatedTours(typedThread.title, typedThread.content)}
+          threadSlug={typedThread.slug}
+        />
 
         {/* Replies */}
         <PostsList

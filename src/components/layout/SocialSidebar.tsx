@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { socialAccounts, socialPosts } from "@/lib/constants/socialPosts";
+import { ReviewRatings } from "@/components/layout/ReviewRatings";
 
 export function SocialSidebar() {
   const [copied, setCopied] = useState(false);
@@ -24,6 +25,11 @@ export function SocialSidebar() {
 
   return (
     <div className="w-full max-w-full overflow-hidden rounded-lg border border-light-stone bg-white">
+      {/* Review profiles */}
+      <ReviewRatings />
+
+      <div className="border-t border-light-stone" />
+
       {/* Follow Us */}
       <div className="p-5">
         <h3 className="font-heading text-lg font-semibold text-tuscan-brown">

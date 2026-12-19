@@ -5,6 +5,7 @@ import { CategoryCard } from "@/components/forum/CategoryCard";
 import { Avatar } from "@/components/ui/Avatar";
 import { formatRelativeTime } from "@/lib/utils/formatDate";
 import { SocialSidebar } from "@/components/layout/SocialSidebar";
+import { reviewProfiles } from "@/lib/constants/business";
 import {
   getRecentActivity,
   getPopularThreads,
@@ -121,6 +122,7 @@ const homeJsonLd = {
       sameAs: [
         "https://www.facebook.com/florencewithlocals",
         "https://www.instagram.com/florencewithlocals/",
+        ...reviewProfiles.map((p) => p.url),
       ],
     },
     {
