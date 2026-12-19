@@ -3,6 +3,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Cookie Policy",
+  alternates: { canonical: "/cookie-policy" },
   description: "Cookie Policy for Florence With Locals Community Forum.",
 };
 

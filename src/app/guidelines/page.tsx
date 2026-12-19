@@ -2,7 +2,8 @@ import { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Community Guidelines | Florence With Locals Forum",
+  title: "Community Guidelines",
+  alternates: { canonical: "/guidelines" },
   description:
     "Our community guidelines help keep this forum a warm, helpful, and respectful space for all Florence lovers.",
   openGraph: {

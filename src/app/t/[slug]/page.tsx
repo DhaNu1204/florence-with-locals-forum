@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
     if (!thread) return { title: "Thread Not Found" };
 
-    const description = truncate(thread.content, 160);
+    const description = truncate(thread.content, 160).replace(/\s+/g, " ");
 
     // Fetch category name and author username for OG image
     const [catRes, authorRes] = await Promise.all([
@@ -48,7 +48,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return {
       title: thread.title,
       description,
+      alternates: { canonical: `/t/${params.slug}` },
       openGraph: {
+        type: "article",
         title: thread.title,
         description,
         images: [`${siteUrl}/api/og?${ogParams.toString()}`],
@@ -223,6 +225,7 @@ export default async function ThreadPage({ params }: PageProps) {
     author: {
       "@type": "Person",
       name: author?.username ?? "unknown",
+      ...(author?.username && { url: `${siteUrl}/u/${author.username}` }),
     },
     isPartOf: {
       "@type": "DiscussionForum",
@@ -243,11 +246,32 @@ export default async function ThreadPage({ params }: PageProps) {
     ],
   };
 
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Forum", item: siteUrl },
+      ...(category
+        ? [{ "@type": "ListItem", position: 2, name: category.name, item: `${siteUrl}/c/${category.slug}` }]
+        : []),
+      {
+        "@type": "ListItem",
+        position: category ? 3 : 2,
+        name: typedThread.title,
+        item: `${siteUrl}/t/${typedThread.slug}`,
+      },
+    ],
+  };
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
       />
 
       <div className="w-full overflow-hidden">

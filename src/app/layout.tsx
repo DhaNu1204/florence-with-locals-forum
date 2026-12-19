@@ -32,13 +32,21 @@ export const metadata: Metadata = {
     process.env.NEXT_PUBLIC_SITE_URL || "https://forum.florencewithlocals.com"
   ),
   icons: {
-    icon: "/favicon.ico",
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
     apple: "/apple-touch-icon.png",
   },
+  manifest: "/manifest.webmanifest",
   openGraph: {
     type: "website",
     locale: "en_US",
     siteName: "Florence With Locals Forum",
+    images: ["/api/og"],
+  },
+  twitter: {
+    card: "summary_large_image",
   },
 };
 

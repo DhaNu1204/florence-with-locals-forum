@@ -5,7 +5,7 @@ import { SearchForm } from "./SearchForm";
 import { SearchResults } from "./SearchResults";
 
 export const metadata: Metadata = {
-  title: "Search - Florence With Locals Forum",
+  title: "Search",
   robots: { index: false },
 };
 

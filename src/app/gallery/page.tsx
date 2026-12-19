@@ -4,9 +4,10 @@ import { PhotoWithUploader } from "@/types";
 import { GalleryClient } from "./GalleryClient";
 
 export const metadata: Metadata = {
-  title: "Photo Gallery - Florence With Locals Forum",
+  title: "Florence Photo Gallery",
   description:
     "Browse beautiful photos of Florence shared by our community of locals and visitors.",
+  alternates: { canonical: "/gallery" },
 };
 
 export default async function GalleryPage() {

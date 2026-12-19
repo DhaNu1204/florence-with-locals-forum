@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { CategoryCard } from "@/components/forum/CategoryCard";
@@ -96,6 +97,47 @@ async function getData() {
   };
 }
 
+export const metadata: Metadata = {
+  title: {
+    absolute: "Florence Travel Forum – Tips & Advice from Locals | Florence With Locals",
+  },
+  description:
+    "Ask Florence questions and get answers from local guides and fellow travelers: itineraries, museums, food, day trips in Tuscany and honest tour reviews.",
+  alternates: { canonical: "/" },
+};
+
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL || "https://forum.florencewithlocals.com";
+
+const homeJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TravelAgency",
+      "@id": "https://www.florencewithlocals.com/#organization",
+      name: "Florence With Locals",
+      url: "https://www.florencewithlocals.com",
+      logo: `${SITE_URL}/icon-512.png`,
+      sameAs: [
+        "https://www.facebook.com/florencewithlocals",
+        "https://www.instagram.com/florencewithlocals/",
+      ],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: "Florence With Locals Forum",
+      url: SITE_URL,
+      publisher: { "@id": "https://www.florencewithlocals.com/#organization" },
+      potentialAction: {
+        "@type": "SearchAction",
+        target: `${SITE_URL}/search?q={search_term_string}`,
+        "query-input": "required name=search_term_string",
+      },
+    },
+  ],
+};
+
 export default async function HomePage() {
   let data;
   try {
@@ -115,6 +157,10 @@ export default async function HomePage() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd) }}
+      />
       {/* Hero */}
       <section className="w-full overflow-hidden border-b border-light-stone bg-white">
         <div className="mx-auto max-w-7xl px-4 py-12 text-center sm:px-6 sm:py-16 lg:px-8">

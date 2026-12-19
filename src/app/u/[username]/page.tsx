@@ -22,7 +22,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!profile) return { title: "User Not Found" };
 
   return {
-    title: `${profile.full_name || profile.username} (@${profile.username}) - Florence With Locals Forum`,
+    title: `${profile.full_name || profile.username} (@${profile.username})`,
+    alternates: { canonical: `/u/${profile.username}` },
     description: profile.bio
       ? truncate(stripHtml(profile.bio), 155)
       : `View ${profile.username}'s profile on Florence With Locals Forum`,
