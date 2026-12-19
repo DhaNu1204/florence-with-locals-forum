@@ -168,14 +168,12 @@ export function ThreadActions({
         {/* Edit / Delete (for author or mods) */}
         {canModify && (
           <div className="ml-auto flex items-center gap-2">
-            {isAuthor && (
-              <button
-                onClick={() => router.push(`/t/${threadSlug}/edit`)}
-                className="text-sm text-dark-text/40 transition-colors hover:text-dark-text"
-              >
-                Edit
-              </button>
-            )}
+            <button
+              onClick={() => router.push(`/t/${threadSlug}/edit`)}
+              className="text-sm text-dark-text/40 transition-colors hover:text-dark-text"
+            >
+              Edit
+            </button>
             <button
               onClick={() => setShowDeleteModal(true)}
               className="text-sm text-dark-text/40 transition-colors hover:text-red-500"
