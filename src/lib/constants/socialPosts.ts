@@ -37,7 +37,7 @@ export const socialAccounts = {
     url: "https://www.facebook.com/florencewithlocals",
     name: "Florence With Locals",
     handle: "florencewithlocals",
-    followers: "122K",
+    followers: "164K",
   },
   instagram: {
     url: "https://www.instagram.com/florencewithlocals/",
