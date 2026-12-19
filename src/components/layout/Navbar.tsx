@@ -9,6 +9,9 @@ import { Button } from "@/components/ui/Button";
 import { Category } from "@/types";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { SearchInput } from "@/components/search/SearchInput";
+import { mainSiteUrl } from "@/lib/constants/business";
+
+const BOOK_A_TOUR_URL = mainSiteUrl("/tours", "navbar");
 
 const EXPLORE_SLUGS = ["tourist-info", "tuscan-recipes", "what-to-do", "traveling-tuscany"];
 
@@ -165,7 +168,7 @@ export function Navbar({ categories }: NavbarProps) {
           <SearchInput />
 
           <a
-            href="https://www.florencewithlocals.com"
+            href={BOOK_A_TOUR_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="ml-2 inline-flex items-center gap-1.5 rounded-full bg-olive-green px-5 py-2 text-sm font-bold text-white shadow-md transition-all duration-200 hover:bg-olive-green/90 hover:shadow-lg hover:scale-105 hover:animate-cta-glow"
@@ -395,7 +398,7 @@ export function Navbar({ categories }: NavbarProps) {
 
               {/* Book a Tour CTA - top of mobile menu */}
               <a
-                href="https://www.florencewithlocals.com"
+                href={BOOK_A_TOUR_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mb-4 flex items-center justify-center gap-2 rounded-full bg-olive-green px-5 py-3 text-base font-bold text-white shadow-md transition-all duration-200 active:scale-95"
