@@ -1,119 +1,38 @@
 import { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/LocaleLink";
+import { getI18n, localizedAlternates } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Community Guidelines",
-  alternates: { canonical: "/guidelines" },
-  description:
-    "Our community guidelines help keep this forum a warm, helpful, and respectful space for all Florence lovers.",
-  openGraph: {
-    title: "Community Guidelines | Florence With Locals Forum",
-    description:
-      "Our community guidelines help keep this forum a warm, helpful, and respectful space for all Florence lovers.",
-  },
-};
+const sectionIcons = ["🤝", "🎯", "💬", "🚫", "🔒", "🚩", "📸", "🛡️", "📝"];
 
-const guidelines = [
-  {
-    icon: "🤝",
-    title: "Be Respectful & Kind",
-    points: [
-      "Treat every member like a fellow traveler sharing a table at a Florentine trattoria.",
-      "No harassment, personal attacks, or disrespectful language.",
-      "Show extra patience with first-time travelers \u2014 we all started somewhere.",
-      "Disagree politely \u2014 different opinions make our community richer.",
-    ],
-  },
-  {
-    icon: "🎯",
-    title: "Stay On Topic",
-    points: [
-      "Keep posts relevant to Florence, Tuscany, travel, food, culture, and our tours.",
-      "Post in the appropriate category to help others find useful information.",
-      "Avoid political discussions and controversial topics unrelated to travel.",
-    ],
-  },
-  {
-    icon: "💬",
-    title: "Share Genuinely",
-    points: [
-      "Share your real experiences, tips, and photos.",
-      "Don\u2019t post fake reviews or misleading information.",
-      "Trip reports with photos are especially valued by our community.",
-      "If you\u2019re unsure about something, say so \u2014 someone here will know the answer!",
-    ],
-  },
-  {
-    icon: "🚫",
-    title: "No Spam or Self-Promotion",
-    points: [
-      "Don\u2019t advertise your business, blog, or services.",
-      "Don\u2019t post affiliate links or promotional content.",
-      "Genuine recommendations of places you\u2019ve enjoyed are welcome \u2014 just don\u2019t have a financial interest.",
-      "Our guides may share professional tips \u2014 they\u2019ll be marked with a \u201CLocal Expert\u201D badge.",
-    ],
-  },
-  {
-    icon: "🔒",
-    title: "Respect Privacy",
-    points: [
-      "Don\u2019t share other people\u2019s personal information.",
-      "Ask permission before posting photos of other travelers.",
-      "Don\u2019t impersonate other community members or our staff.",
-    ],
-  },
-  {
-    icon: "🚩",
-    title: "Report, Don\u2019t React",
-    points: [
-      "If you see a guideline violation, use the Report button \u2014 don\u2019t engage with trolls.",
-      "Our moderators will review all reports promptly.",
-      "Don\u2019t respond to negativity with more negativity.",
-    ],
-  },
-  {
-    icon: "📸",
-    title: "Photo Guidelines",
-    points: [
-      "Share your own photos or photos you have permission to use.",
-      "Photos should be related to Florence, Tuscany, or your travel experience.",
-      "No offensive, violent, or inappropriate images.",
-      "By uploading photos, you grant us permission to display them on the forum.",
-    ],
-  },
-  {
-    icon: "🛡️",
-    title: "Moderation",
-    points: [
-      "Our team monitors the forum to keep it safe and welcoming.",
-      "We may edit or remove content that violates these guidelines.",
-      "Repeated violations may result in account suspension.",
-      "Moderator decisions are final.",
-    ],
-  },
-  {
-    icon: "📝",
-    title: "Content Ownership",
-    points: [
-      "You own your content but grant us a license to display it on the forum.",
-      "We may feature exceptional trip reports and photos on our social media (with credit).",
-      "You can request deletion of your content at any time via Settings.",
-    ],
-  },
-];
+export function generateMetadata(): Metadata {
+  const { t } = getI18n();
+  return {
+    title: t.guidelines.metaTitle,
+    alternates: localizedAlternates("/guidelines"),
+    description: t.guidelines.metaDescription,
+    openGraph: {
+      title: t.guidelines.ogTitle,
+      description: t.guidelines.metaDescription,
+    },
+  };
+}
 
 export default function GuidelinesPage() {
+  const { t } = getI18n();
+  const guidelines = t.guidelines.sections.map((section, i) => ({
+    ...section,
+    icon: sectionIcons[i] ?? "•",
+  }));
   return (
     <div className="min-h-screen bg-warm-cream">
       {/* Header */}
       <section className="border-b border-light-stone bg-white">
         <div className="mx-auto max-w-3xl px-4 py-12 text-center sm:px-6 lg:px-8">
           <h1 className="font-heading text-4xl font-bold text-tuscan-brown sm:text-5xl">
-            Community Guidelines
+            {t.guidelines.title}
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-dark-text/60">
-            Welcome to our community! These guidelines help us keep this forum a
-            warm, helpful, and respectful space for all Florence lovers.
+            {t.guidelines.intro}
           </p>
         </div>
       </section>
@@ -152,10 +71,9 @@ export default function GuidelinesPage() {
         {/* Footer note */}
         <div className="mt-10 rounded-lg border border-terracotta/20 bg-terracotta/5 p-6 text-center">
           <p className="text-base text-dark-text/60 leading-relaxed">
-            These guidelines may be updated from time to time. Last updated:
-            February 2026.
+            {t.guidelines.updated}
             <br />
-            Questions? Contact us at{" "}
+            {t.guidelines.questions}{" "}
             <a
               href="mailto:community@florencewithlocals.com"
               className="font-medium text-terracotta hover:underline"
@@ -171,7 +89,7 @@ export default function GuidelinesPage() {
             href="/"
             className="text-base font-medium text-terracotta hover:underline"
           >
-            &larr; Back to Forum
+            &larr; {t.guidelines.backToForum}
           </Link>
         </div>
       </div>

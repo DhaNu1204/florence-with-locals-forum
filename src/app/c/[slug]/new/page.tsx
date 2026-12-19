@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useParams, useRouter } from "next/navigation";
-import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useI18n, useLocaleRouter } from "@/lib/i18n/I18nProvider";
+import Link from "@/components/ui/LocaleLink";
 import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -16,17 +17,23 @@ const RichTextEditor = dynamic(
   () => import("@/components/editor/RichTextEditor").then((mod) => mod.RichTextEditor),
   {
     ssr: false,
-    loading: () => (
-      <div className="rounded-lg border border-light-stone p-4 min-h-[200px] flex items-center justify-center">
-        <p className="text-dark-text/40 text-sm">Loading editor...</p>
-      </div>
-    ),
+    loading: () => <EditorLoading />,
   }
 );
 
+function EditorLoading() {
+  const { t } = useI18n();
+  return (
+    <div className="rounded-lg border border-light-stone p-4 min-h-[200px] flex items-center justify-center">
+      <p className="text-dark-text/40 text-sm">{t.posts.loadingEditor}</p>
+    </div>
+  );
+}
+
 export default function NewThreadPage() {
   const params = useParams<{ slug: string }>();
-  const router = useRouter();
+  const router = useLocaleRouter();
+  const { t } = useI18n();
   const { user, profile, isLoading } = useAuth();
   const categorySlug = params.slug;
 
@@ -63,17 +70,17 @@ export default function NewThreadPage() {
 
     const trimmedTitle = title.trim();
     if (!trimmedTitle) {
-      setError("Please enter a title for your thread.");
+      setError(t.threadForm.titleRequired);
       return;
     }
     if (trimmedTitle.length > 200) {
-      setError("Title must be 200 characters or less.");
+      setError(t.threadForm.titleTooLong);
       return;
     }
 
     const trimmedContent = content.trim();
     if (!trimmedContent || trimmedContent === "<p></p>") {
-      setError("Please write some content for your thread.");
+      setError(t.threadForm.contentRequired);
       return;
     }
 
@@ -132,21 +139,21 @@ export default function NewThreadPage() {
       {/* Breadcrumbs */}
       <nav className="mb-4 text-sm text-dark-text/50">
         <Link href="/" className="hover:text-terracotta transition-colors">
-          Home
+          {t.nav.home}
         </Link>
         <span className="mx-2">/</span>
         <Link
           href={`/c/${categorySlug}`}
           className="hover:text-terracotta transition-colors"
         >
-          {categorySlug}
+          {t.categoryNames[categorySlug]?.name ?? categorySlug}
         </Link>
         <span className="mx-2">/</span>
-        <span className="text-dark-text/70">New Thread</span>
+        <span className="text-dark-text/70">{t.threadForm.newThread}</span>
       </nav>
 
       <h1 className="mb-6 font-heading text-2xl font-bold text-tuscan-brown sm:text-3xl">
-        Start a New Discussion
+        {t.threadForm.startDiscussion}
       </h1>
 
       <form onSubmit={handleSubmit}>
@@ -158,10 +165,10 @@ export default function NewThreadPage() {
           )}
 
           <Input
-            label="Title"
+            label={t.threadForm.title}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="What's your discussion about?"
+            placeholder={t.threadForm.titlePlaceholder}
             maxLength={200}
           />
 
@@ -171,12 +178,12 @@ export default function NewThreadPage() {
 
           <div>
             <label className="mb-1.5 block text-base font-medium text-dark-text">
-              Content
+              {t.threadForm.content}
             </label>
             <RichTextEditor
               content={content}
               onChange={setContent}
-              placeholder="Share your thoughts, questions, or experiences..."
+              placeholder={t.threadForm.contentPlaceholder}
             />
           </div>
 
@@ -185,10 +192,10 @@ export default function NewThreadPage() {
             <div className="mb-3">
               <h3 className="flex items-center gap-2 text-base font-medium text-dark-text">
                 <CameraIcon className="h-5 w-5 text-dark-text/40" />
-                Attach Photos
+                {t.threadForm.attachPhotos}
               </h3>
               <p className="mt-0.5 text-sm text-dark-text/40">
-                Share your Florence photos with the community
+                {t.threadForm.attachPhotosHint}
               </p>
             </div>
             <PhotoUploader
@@ -203,10 +210,10 @@ export default function NewThreadPage() {
               href={`/c/${categorySlug}`}
               className="text-base text-dark-text/50 transition-colors hover:text-dark-text"
             >
-              Cancel
+              {t.common.cancel}
             </Link>
             <Button type="submit" isLoading={isSubmitting}>
-              Create Thread
+              {t.threadForm.createThread}
             </Button>
           </div>
         </div>

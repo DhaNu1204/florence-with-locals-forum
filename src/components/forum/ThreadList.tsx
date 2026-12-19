@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { ThreadCard } from "./ThreadCard";
 import { getThreadsByCategory, type ThreadListItem } from "@/app/actions/thread-actions";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 
 interface ThreadListProps {
   initialThreads: ThreadListItem[];
@@ -17,6 +18,7 @@ export function ThreadList({
   categoryId,
   initialHasMore,
 }: ThreadListProps) {
+  const { t } = useI18n();
   const [threads, setThreads] = useState(initialThreads);
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [page, setPage] = useState(1);
@@ -69,10 +71,10 @@ export function ThreadList({
             {isPending ? (
               <span className="flex items-center gap-2">
                 <LoadingSpinner />
-                Loading…
+                {t.threadList.loadingMore}
               </span>
             ) : (
-              "Load More Threads"
+              t.threadList.loadMore
             )}
           </button>
         </div>

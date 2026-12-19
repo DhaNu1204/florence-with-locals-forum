@@ -1,4 +1,8 @@
-import Link from "next/link";
+"use client";
+
+import Link from "@/components/ui/LocaleLink";
+import { useI18n } from "@/lib/i18n/I18nProvider";
+import { roleLabel } from "@/lib/i18n/roles";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { formatRelativeTime } from "@/lib/utils/formatDate";
@@ -44,6 +48,7 @@ export function ThreadCard({
   categoryColor,
   hasPhotos,
 }: ThreadCardProps) {
+  const { locale, t } = useI18n();
   return (
     <div
       data-testid="thread-card"
@@ -71,10 +76,10 @@ export function ThreadCard({
               {/* Status icons */}
               <div className="flex items-center gap-1.5 flex-wrap">
                 {isPinned && (
-                  <PinIcon className="h-3.5 w-3.5 text-terracotta shrink-0" />
+                  <PinIcon className="h-3.5 w-3.5 text-terracotta shrink-0" title={t.threadList.pinned} />
                 )}
                 {isLocked && (
-                  <LockIcon className="h-3.5 w-3.5 text-dark-text/40 shrink-0" />
+                  <LockIcon className="h-3.5 w-3.5 text-dark-text/40 shrink-0" title={t.threadList.locked} />
                 )}
                 <Link
                   href={`/t/${slug}`}
@@ -105,7 +110,7 @@ export function ThreadCard({
                 variant="outline"
                 color={authorRole === "admin" ? "#C75B39" : "#6B8E23"}
               >
-                {authorRole}
+                {roleLabel(authorRole, t)}
               </Badge>
             )}
 
@@ -115,21 +120,21 @@ export function ThreadCard({
               </Link>
             )}
 
-            <span className="flex items-center gap-1">
+            <span className="flex items-center gap-1" title={t.threadList.replies}>
               <ReplyIcon className="h-3.5 w-3.5" />
               {replyCount}
             </span>
-            <span className="flex items-center gap-1">
+            <span className="flex items-center gap-1" title={t.threadList.views}>
               <EyeIcon className="h-3.5 w-3.5" />
               {viewCount}
             </span>
-            <span className="flex items-center gap-1">
+            <span className="flex items-center gap-1" title={t.threadList.likes}>
               <HeartIcon className="h-3.5 w-3.5" />
               {likeCount}
             </span>
-            {hasPhotos && <CameraIcon className="h-3.5 w-3.5" />}
+            {hasPhotos && <CameraIcon className="h-3.5 w-3.5" title={t.threadList.hasPhotos} />}
             <span className="ml-auto">
-              {formatRelativeTime(lastReplyAt || createdAt)}
+              {formatRelativeTime(lastReplyAt || createdAt, locale)}
             </span>
           </div>
         </div>
@@ -140,17 +145,19 @@ export function ThreadCard({
 
 // --- Icons ---
 
-function PinIcon({ className }: { className?: string }) {
+function PinIcon({ className, title }: { className?: string; title?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+      {title && <title>{title}</title>}
       <path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z" />
     </svg>
   );
 }
 
-function LockIcon({ className }: { className?: string }) {
+function LockIcon({ className, title }: { className?: string; title?: string }) {
   return (
     <svg className={className} fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor">
+      {title && <title>{title}</title>}
       <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
     </svg>
   );
@@ -181,9 +188,10 @@ function HeartIcon({ className }: { className?: string }) {
   );
 }
 
-function CameraIcon({ className }: { className?: string }) {
+function CameraIcon({ className, title }: { className?: string; title?: string }) {
   return (
     <svg className={className} fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor">
+      {title && <title>{title}</title>}
       <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
       <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
     </svg>

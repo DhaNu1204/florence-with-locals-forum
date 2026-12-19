@@ -1,7 +1,11 @@
-import Link from "next/link";
+import Link from "@/components/ui/LocaleLink";
 import { mainSiteUrl, reviewProfiles } from "@/lib/constants/business";
+import { getI18n } from "@/lib/i18n/server";
+import { fmt } from "@/lib/i18n/config";
+import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 
 export function Footer() {
+  const { t } = getI18n();
   return (
     <footer className="w-full bg-tuscan-brown text-warm-cream overflow-hidden">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -12,30 +16,28 @@ export function Footer() {
               Florence With Locals
             </h3>
             <p className="mt-2 text-base leading-relaxed text-warm-cream/70">
-              A community of travelers and local experts sharing the best of
-              Florence. Ask questions, share tips, and plan your perfect
-              Tuscan adventure.
+              {t.footer.about}
             </p>
           </div>
 
           {/* Quick Links */}
           <div className="min-w-0">
-            <h3 className="font-heading text-xl font-semibold">Quick Links</h3>
+            <h3 className="font-heading text-xl font-semibold">{t.footer.quickLinks}</h3>
             <ul className="mt-2 space-y-2">
-              <FooterLink href="/">Home</FooterLink>
-              <FooterLink href="/c/planning">Categories</FooterLink>
-              <FooterLink href="/gallery">Gallery</FooterLink>
-              <FooterLink href="/privacy">Privacy Policy</FooterLink>
-              <FooterLink href="/guidelines">Community Guidelines</FooterLink>
+              <FooterLink href="/">{t.nav.home}</FooterLink>
+              <FooterLink href="/c/planning">{t.nav.categories}</FooterLink>
+              <FooterLink href="/gallery">{t.nav.gallery}</FooterLink>
+              <FooterLink href="/privacy">{t.footer.privacyPolicy}</FooterLink>
+              <FooterLink href="/guidelines">{t.footer.communityGuidelines}</FooterLink>
             </ul>
           </div>
 
           {/* Connect */}
           <div className="min-w-0">
-            <h3 className="font-heading text-xl font-semibold">Connect</h3>
+            <h3 className="font-heading text-xl font-semibold">{t.footer.connect}</h3>
             <ul className="mt-2 space-y-2">
               <FooterLink href={mainSiteUrl("/tours", "footer")} external>
-                Book a Tour (Main Site)
+                {t.footer.bookATourMainSite}
               </FooterLink>
               <FooterLink href="https://www.facebook.com/florencewithlocals" external>
                 <span className="inline-flex items-center gap-1.5">
@@ -58,7 +60,7 @@ export function Footer() {
               {reviewProfiles.map((p) => (
                 <FooterLink key={p.id} href={p.url} external>
                   <span className="inline-flex items-center gap-1.5">
-                    {p.name} reviews
+                    {fmt(t.footer.reviews, { name: p.name })}
                     <span className="text-warm-cream/40">
                       {p.rating.toFixed(1)}★
                     </span>
@@ -71,22 +73,23 @@ export function Footer() {
 
         {/* Bottom bar */}
         <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-warm-cream/20 pt-6 text-sm text-warm-cream/50 sm:flex-row">
-          <p>&copy; 2026 Florence With Locals. All rights reserved.</p>
+          <p>&copy; 2026 Florence With Locals. {t.footer.rights}</p>
+          <LanguageSwitcher variant="footer" />
           <div className="flex gap-4">
             <Link
               href="/terms"
               className="transition-colors hover:text-warm-cream"
             >
-              Terms
+              {t.footer.terms}
             </Link>
             <Link
               href="/privacy"
               className="transition-colors hover:text-warm-cream"
             >
-              Privacy
+              {t.footer.privacy}
             </Link>
             <button className="transition-colors hover:text-warm-cream">
-              Cookie Settings
+              {t.footer.cookieSettings}
             </button>
           </div>
         </div>

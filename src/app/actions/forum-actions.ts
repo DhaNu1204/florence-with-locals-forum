@@ -11,7 +11,11 @@ export type ActivityItem = {
   type: "new_thread" | "new_reply" | "new_member";
   username: string;
   avatar_url: string | null;
+  /** English summary (kept for compatibility); pages build translated text from the fields below. */
   text: string;
+  thread_title?: string;
+  category_slug?: string;
+  category_name?: string;
   link: string;
   created_at: string;
 };
@@ -24,6 +28,7 @@ export type PopularThread = {
   reply_count: number;
   like_count: number;
   category_name: string;
+  category_slug: string;
   category_color: string;
   author_username: string;
 };
@@ -39,7 +44,7 @@ export async function getRecentActivity(): Promise<ActivityItem[]> {
     // Latest 5 threads
     supabase
       .from("threads")
-      .select("id, title, slug, created_at, profiles:author_id(username, avatar_url), categories:category_id(name)")
+      .select("id, title, slug, created_at, profiles:author_id(username, avatar_url), categories:category_id(name, slug)")
       .eq("is_deleted", false)
       .order("created_at", { ascending: false })
       .limit(5),
@@ -68,7 +73,7 @@ export async function getRecentActivity(): Promise<ActivityItem[]> {
       slug: string;
       created_at: string;
       profiles: { username: string; avatar_url: string | null } | null;
-      categories: { name: string } | null;
+      categories: { name: string; slug: string } | null;
     }>) {
       const username = t.profiles?.username ?? "someone";
       const catName = t.categories?.name ?? "a category";
@@ -78,6 +83,9 @@ export async function getRecentActivity(): Promise<ActivityItem[]> {
         username,
         avatar_url: t.profiles?.avatar_url ?? null,
         text: `${username} started "${t.title}" in ${catName}`,
+        thread_title: t.title,
+        category_slug: t.categories?.slug,
+        category_name: t.categories?.name,
         link: `/t/${t.slug}`,
         created_at: t.created_at,
       });
@@ -99,6 +107,7 @@ export async function getRecentActivity(): Promise<ActivityItem[]> {
         username,
         avatar_url: p.profiles?.avatar_url ?? null,
         text: `${username} replied to "${p.threads?.title ?? "a thread"}"`,
+        thread_title: p.threads?.title,
         link: `/t/${p.threads?.slug ?? ""}`,
         created_at: p.created_at,
       });
@@ -138,7 +147,7 @@ export async function getPopularThreads(): Promise<PopularThread[]> {
 
   const { data } = await supabase
     .from("threads")
-    .select("id, title, slug, view_count, reply_count, like_count, created_at, profiles:author_id(username), categories:category_id(name, color)")
+    .select("id, title, slug, view_count, reply_count, like_count, created_at, profiles:author_id(username), categories:category_id(name, slug, color)")
     .eq("is_deleted", false)
     .gte("created_at", thirtyDaysAgo)
     .order("view_count", { ascending: false })
@@ -153,14 +162,14 @@ export async function getPopularThreads(): Promise<PopularThread[]> {
     like_count: number;
     created_at: string;
     profiles: { username: string } | null;
-    categories: { name: string; color: string } | null;
+    categories: { name: string; slug: string; color: string } | null;
   }>;
 
   // If fewer than 5 in last 30 days, extend to 90 days
   if (threads.length < 5) {
     const { data: extendedData } = await supabase
       .from("threads")
-      .select("id, title, slug, view_count, reply_count, like_count, created_at, profiles:author_id(username), categories:category_id(name, color)")
+      .select("id, title, slug, view_count, reply_count, like_count, created_at, profiles:author_id(username), categories:category_id(name, slug, color)")
       .eq("is_deleted", false)
       .gte("created_at", ninetyDaysAgo)
       .order("view_count", { ascending: false })
@@ -186,6 +195,7 @@ export async function getPopularThreads(): Promise<PopularThread[]> {
     reply_count: t.reply_count,
     like_count: t.like_count,
     category_name: t.categories?.name ?? "General",
+    category_slug: t.categories?.slug ?? "",
     category_color: t.categories?.color ?? "#5D4037",
     author_username: t.profiles?.username ?? "unknown",
   }));

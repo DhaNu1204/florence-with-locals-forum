@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { PhotoWithUploader } from "@/types";
+import { useI18n } from "@/lib/i18n/I18nProvider";
+import { fmt } from "@/lib/i18n/config";
 
 interface LightboxProps {
   photos: PhotoWithUploader[];
@@ -10,6 +12,7 @@ interface LightboxProps {
 }
 
 export function Lightbox({ photos, initialIndex, onClose }: LightboxProps) {
+  const { t } = useI18n();
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const photo = photos[currentIndex];
 
@@ -43,7 +46,7 @@ export function Lightbox({ photos, initialIndex, onClose }: LightboxProps) {
       <button
         onClick={onClose}
         className="absolute right-3 top-3 z-10 rounded-full bg-black/50 p-3 text-white transition-colors hover:bg-black/70 sm:right-4 sm:top-4"
-        aria-label="Close lightbox"
+        aria-label={t.lightbox.close}
       >
         <CloseIcon className="h-6 w-6" />
       </button>
@@ -53,7 +56,7 @@ export function Lightbox({ photos, initialIndex, onClose }: LightboxProps) {
         <button
           onClick={goPrev}
           className="absolute left-2 z-10 rounded-full bg-black/50 p-3 text-white transition-colors hover:bg-black/70 sm:left-4"
-          aria-label="Previous photo"
+          aria-label={t.lightbox.previous}
         >
           <ChevronLeftIcon className="h-6 w-6" />
         </button>
@@ -63,7 +66,7 @@ export function Lightbox({ photos, initialIndex, onClose }: LightboxProps) {
       <div className="flex max-h-[85vh] max-w-[90vw] flex-col items-center">
         <img
           src={photo.url}
-          alt={photo.caption || "Photo"}
+          alt={photo.caption || t.lightbox.photo}
           className="max-h-[80vh] max-w-full rounded object-contain"
         />
 
@@ -73,7 +76,7 @@ export function Lightbox({ photos, initialIndex, onClose }: LightboxProps) {
             <p className="text-base text-white/90">{photo.caption}</p>
           )}
           <p className="mt-1 text-sm text-white/50">
-            By @{photo.uploader.username}
+            {fmt(t.lightbox.by, { name: photo.uploader.username })}
             {photo.location_tag && ` \u2022 ${photo.location_tag}`}
           </p>
           <p className="mt-0.5 text-sm text-white/30">
@@ -87,7 +90,7 @@ export function Lightbox({ photos, initialIndex, onClose }: LightboxProps) {
         <button
           onClick={goNext}
           className="absolute right-2 z-10 rounded-full bg-black/50 p-3 text-white transition-colors hover:bg-black/70 sm:right-4"
-          aria-label="Next photo"
+          aria-label={t.lightbox.next}
         >
           <ChevronRightIcon className="h-6 w-6" />
         </button>

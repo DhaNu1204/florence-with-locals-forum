@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/ui/LocaleLink";
 import type { Metadata } from "next";
 import * as Sentry from "@sentry/nextjs";
 import { createClient } from "@/lib/supabase/server";
@@ -15,12 +15,17 @@ import { SocialSidebar } from "@/components/layout/SocialSidebar";
 import { RelatedTours } from "@/components/forum/RelatedTours";
 import { pickRelatedTours } from "@/lib/utils/relatedTours";
 import type { ReplyListItem } from "@/app/actions/post-actions";
+import { getI18n } from "@/lib/i18n/server";
+import { fmt } from "@/lib/i18n/config";
+import { categoryName } from "@/lib/i18n/categories";
+import { roleLabel } from "@/lib/i18n/roles";
 
 interface PageProps {
   params: { slug: string };
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { t } = getI18n();
   try {
     const supabase = createClient();
     const { data: thread } = await supabase
@@ -30,7 +35,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       .eq("is_deleted", false)
       .single();
 
-    if (!thread) return { title: "Thread Not Found" };
+    if (!thread) return { title: t.thread.notFound };
 
     const description = truncate(thread.content, 160).replace(/\s+/g, " ");
 
@@ -50,6 +55,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return {
       title: thread.title,
       description,
+      // Thread text is the same in every language (only the interface is
+      // translated), so the Spanish and Italian views point their canonical
+      // at the English URL to avoid duplicate content.
       alternates: { canonical: `/t/${params.slug}` },
       openGraph: {
         type: "article",
@@ -62,7 +70,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     Sentry.captureException(error, {
       tags: { page: "thread-metadata", slug: params.slug },
     });
-    return { title: "Thread" };
+    return { title: t.thread.fallbackTitle };
   }
 }
 
@@ -128,6 +136,7 @@ export default async function ThreadPage({ params }: PageProps) {
   if (!thread) notFound();
 
   const typedThread = thread as unknown as ThreadData;
+  const { locale, t } = getI18n();
 
   const REPLY_PAGE_SIZE = 20;
 
@@ -231,7 +240,7 @@ export default async function ThreadPage({ params }: PageProps) {
     },
     isPartOf: {
       "@type": "DiscussionForum",
-      name: "Florence With Locals Community",
+      name: t.meta.siteName,
       url: siteUrl,
     },
     interactionStatistic: [
@@ -252,7 +261,7 @@ export default async function ThreadPage({ params }: PageProps) {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Forum", item: siteUrl },
+      { "@type": "ListItem", position: 1, name: t.thread.forum, item: siteUrl },
       ...(category
         ? [{ "@type": "ListItem", position: 2, name: category.name, item: `${siteUrl}/c/${category.slug}` }]
         : []),
@@ -281,7 +290,7 @@ export default async function ThreadPage({ params }: PageProps) {
         {/* Breadcrumbs */}
         <nav className="mb-4 flex flex-wrap items-baseline gap-y-1 text-sm text-dark-text/50">
           <Link href="/" className="shrink-0 hover:text-terracotta transition-colors">
-            Home
+            {t.nav.home}
           </Link>
           <span className="mx-2 shrink-0">/</span>
           {category && (
@@ -290,7 +299,7 @@ export default async function ThreadPage({ params }: PageProps) {
                 href={`/c/${category.slug}`}
                 className="shrink-0 hover:text-terracotta transition-colors"
               >
-                {category.name}
+                {categoryName(category, t)}
               </Link>
               <span className="mx-2 shrink-0">/</span>
             </>
@@ -327,14 +336,14 @@ export default async function ThreadPage({ params }: PageProps) {
                       }
                       className="mt-1"
                     >
-                      {author.role}
+                      {roleLabel(author.role, t)}
                     </Badge>
                   )}
                   <p className="mt-1 text-sm text-dark-text/40">
-                    {author.reputation_points} reputation
+                    {fmt(t.thread.reputation, { count: author.reputation_points })}
                   </p>
                   <p className="mt-0.5 text-sm text-dark-text/30">
-                    Joined {formatFullDate(author.joined_at)}
+                    {fmt(t.thread.joined, { date: formatFullDate(author.joined_at, locale) })}
                   </p>
                 </div>
               </div>
@@ -366,7 +375,7 @@ export default async function ThreadPage({ params }: PageProps) {
                         }
                         className="ml-2"
                       >
-                        {author.role}
+                        {roleLabel(author.role, t)}
                       </Badge>
                     )}
                   </div>
@@ -376,10 +385,10 @@ export default async function ThreadPage({ params }: PageProps) {
               {/* Pinned / Locked indicators */}
               <div className="mb-2 flex items-center gap-2">
                 {typedThread.is_pinned && (
-                  <Badge color="#C75B39">Pinned</Badge>
+                  <Badge color="#C75B39">{t.thread.pinned}</Badge>
                 )}
                 {typedThread.is_locked && (
-                  <Badge variant="outline">Locked</Badge>
+                  <Badge variant="outline">{t.thread.locked}</Badge>
                 )}
               </div>
 
@@ -388,10 +397,10 @@ export default async function ThreadPage({ params }: PageProps) {
               </h1>
 
               <p className="mt-1 text-sm text-dark-text/40">
-                {formatRelativeTime(typedThread.created_at)}
-                {wasEdited && " (edited)"}
+                {formatRelativeTime(typedThread.created_at, locale)}
+                {wasEdited && t.thread.edited}
                 {" · "}
-                {typedThread.view_count} views
+                {fmt(t.thread.views, { count: typedThread.view_count })}
               </p>
 
               {/* Content */}

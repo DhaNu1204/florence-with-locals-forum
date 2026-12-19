@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/LocaleLink";
 import { SearchResult } from "@/types";
 import { highlightMatches } from "@/lib/utils/highlightText";
 import { formatRelativeTime } from "@/lib/utils/formatDate";
 import { truncate, stripHtml } from "@/lib/utils/truncate";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 
 interface SearchResultsProps {
   results: SearchResult[];
@@ -12,24 +13,25 @@ interface SearchResultsProps {
 }
 
 export function SearchResults({ results, query }: SearchResultsProps) {
+  const { locale, t } = useI18n();
   if (results.length === 0) {
     return (
       <div className="rounded-lg bg-light-stone/50 p-8 text-center">
         <SearchEmptyIcon className="mx-auto mb-3 h-12 w-12 text-dark-text/20" />
         <h3 className="text-lg font-semibold text-dark-text/60">
-          No results found
+          {t.search.noResults}
         </h3>
         <p className="mt-2 text-base text-dark-text/40">
-          Try different keywords or check your spelling.
+          {t.search.tryDifferent}
         </p>
         <div className="mt-4 text-left">
           <p className="text-xs font-semibold uppercase text-dark-text/40">
-            Search tips
+            {t.search.tips}
           </p>
           <ul className="mt-2 list-inside list-disc space-y-1 text-base text-dark-text/50">
-            <li>Use specific keywords like &ldquo;Uffizi tickets&rdquo;</li>
-            <li>Try broader terms if specific ones don&apos;t match</li>
-            <li>Check for common misspellings</li>
+            <li>{t.search.tip1}</li>
+            <li>{t.search.tip2}</li>
+            <li>{t.search.tip3}</li>
           </ul>
         </div>
       </div>
@@ -70,9 +72,9 @@ export function SearchResults({ results, query }: SearchResultsProps) {
               />
               <div className="mt-2 flex items-center gap-3 text-sm text-dark-text/40">
                 <span className="rounded bg-light-stone px-2 py-0.5 text-xs font-medium uppercase">
-                  {result.result_type}
+                  {result.result_type === "thread" ? t.search.typeThread : t.search.typeReply}
                 </span>
-                <span>{formatRelativeTime(result.created_at)}</span>
+                <span>{formatRelativeTime(result.created_at, locale)}</span>
               </div>
             </div>
           </div>

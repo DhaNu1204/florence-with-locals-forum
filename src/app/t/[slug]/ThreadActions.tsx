@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useI18n, useLocaleRouter } from "@/lib/i18n/I18nProvider";
+import { localizePath } from "@/lib/i18n/config";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { cn } from "@/lib/utils/cn";
@@ -29,7 +30,10 @@ export function ThreadActions({
   currentUserId,
   categorySlug,
 }: ThreadActionsProps) {
-  const router = useRouter();
+  const router = useLocaleRouter();
+  const { locale, t } = useI18n();
+  const threadUrl = () =>
+    `${window.location.origin}${localizePath(`/t/${threadSlug}`, locale)}`;
   const [liked, setLiked] = useState(initialIsLiked);
   const [likeCount, setLikeCount] = useState(initialLikeCount);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -52,14 +56,14 @@ export function ThreadActions({
   };
 
   const handleShare = async () => {
-    const url = `${window.location.origin}/t/${threadSlug}`;
+    const url = threadUrl();
     try {
       await navigator.clipboard.writeText(url);
       setShowShareToast(true);
       setTimeout(() => setShowShareToast(false), 2000);
     } catch {
       // Fallback for older browsers
-      window.prompt("Copy link:", url);
+      window.prompt(t.threadActions.copyLinkPrompt, url);
     }
   };
 
@@ -89,7 +93,10 @@ export function ThreadActions({
           )}
         >
           <HeartIcon filled={liked} className="h-4 w-4" />
-          <span>{likeCount > 0 ? likeCount : ""} Like{likeCount !== 1 ? "s" : ""}</span>
+          <span>
+            {likeCount > 0 ? likeCount : ""}{" "}
+            {likeCount === 1 ? t.threadActions.like : t.threadActions.likes}
+          </span>
         </button>
 
         {/* Share dropdown */}
@@ -99,12 +106,12 @@ export function ThreadActions({
             className="flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm text-dark-text/50 transition-colors hover:bg-light-stone hover:text-dark-text"
           >
             <ShareIcon className="h-4 w-4" />
-            <span>Share</span>
+            <span>{t.threadActions.share}</span>
             <ChevronDownIcon className="h-3 w-3" />
           </button>
           {showShareToast && (
             <span className="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-dark-text px-2 py-1 text-xs text-white">
-              Link copied!
+              {t.threadActions.linkCopied}
             </span>
           )}
           {showShareMenu && (
@@ -116,18 +123,18 @@ export function ThreadActions({
               <div className="absolute left-0 top-full z-20 mt-1 w-48 rounded-lg border border-light-stone bg-white py-1 shadow-lg">
                 <button
                   onClick={() => {
-                    const url = encodeURIComponent(`${window.location.origin}/t/${threadSlug}`);
+                    const url = encodeURIComponent(threadUrl());
                     window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, "_blank", "width=600,height=400");
                     setShowShareMenu(false);
                   }}
                   className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-dark-text/70 transition-colors hover:bg-light-stone/50"
                 >
                   <FacebookShareIcon className="h-4 w-4 text-[#1877F2]" />
-                  Share on Facebook
+                  {t.threadActions.shareFacebook}
                 </button>
                 <button
                   onClick={() => {
-                    const url = encodeURIComponent(`${window.location.origin}/t/${threadSlug}`);
+                    const url = encodeURIComponent(threadUrl());
                     const text = encodeURIComponent(document.title);
                     window.open(`https://twitter.com/intent/tweet?url=${url}&text=${text}`, "_blank", "width=600,height=400");
                     setShowShareMenu(false);
@@ -135,19 +142,19 @@ export function ThreadActions({
                   className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-dark-text/70 transition-colors hover:bg-light-stone/50"
                 >
                   <XShareIcon className="h-4 w-4" />
-                  Share on X
+                  {t.threadActions.shareX}
                 </button>
                 <button
                   onClick={() => {
-                    const url = encodeURIComponent(`${window.location.origin}/t/${threadSlug}`);
-                    const text = encodeURIComponent(`Check out this thread on Florence With Locals! ${decodeURIComponent(url)}`);
+                    const url = encodeURIComponent(threadUrl());
+                    const text = encodeURIComponent(`${t.threadActions.whatsappText} ${decodeURIComponent(url)}`);
                     window.open(`https://api.whatsapp.com/send?text=${text}`, "_blank");
                     setShowShareMenu(false);
                   }}
                   className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-dark-text/70 transition-colors hover:bg-light-stone/50"
                 >
                   <WhatsAppShareIcon className="h-4 w-4 text-[#25D366]" />
-                  Share on WhatsApp
+                  {t.threadActions.shareWhatsApp}
                 </button>
                 <div className="my-1 border-t border-light-stone" />
                 <button
@@ -158,7 +165,7 @@ export function ThreadActions({
                   className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-dark-text/70 transition-colors hover:bg-light-stone/50"
                 >
                   <LinkShareIcon className="h-4 w-4" />
-                  Copy Link
+                  {t.threadActions.copyLink}
                 </button>
               </div>
             </>
@@ -172,13 +179,13 @@ export function ThreadActions({
               onClick={() => router.push(`/t/${threadSlug}/edit`)}
               className="text-sm text-dark-text/40 transition-colors hover:text-dark-text"
             >
-              Edit
+              {t.common.edit}
             </button>
             <button
               onClick={() => setShowDeleteModal(true)}
               className="text-sm text-dark-text/40 transition-colors hover:text-red-500"
             >
-              Delete
+              {t.common.delete}
             </button>
           </div>
         )}
@@ -188,12 +195,11 @@ export function ThreadActions({
       <Modal
         isOpen={showDeleteModal}
         onClose={() => setShowDeleteModal(false)}
-        title="Delete Thread"
+        title={t.threadActions.deleteThread}
         size="sm"
       >
         <p className="text-base text-dark-text/70">
-          Are you sure you want to delete this thread? All replies will also be
-          removed. This action cannot be undone.
+          {t.threadActions.deleteConfirm}
         </p>
         <div className="mt-4 flex justify-end gap-2">
           <Button
@@ -201,7 +207,7 @@ export function ThreadActions({
             size="sm"
             onClick={() => setShowDeleteModal(false)}
           >
-            Cancel
+            {t.common.cancel}
           </Button>
           <Button
             variant="danger"
@@ -209,7 +215,7 @@ export function ThreadActions({
             isLoading={isDeleting}
             onClick={handleDelete}
           >
-            Delete Thread
+            {t.threadActions.deleteThread}
           </Button>
         </div>
       </Modal>

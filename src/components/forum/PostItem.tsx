@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/LocaleLink";
 import dynamic from "next/dynamic";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
@@ -11,18 +11,26 @@ import { formatRelativeTime } from "@/lib/utils/formatDate";
 import { toggleLike } from "@/app/actions/like-actions";
 import { deletePost, updatePost } from "@/app/actions/post-actions";
 import { cn } from "@/lib/utils/cn";
+import { useI18n } from "@/lib/i18n/I18nProvider";
+import { fmt } from "@/lib/i18n/config";
+import { roleLabel } from "@/lib/i18n/roles";
 
 const RichTextEditor = dynamic(
   () => import("@/components/editor/RichTextEditor").then((mod) => mod.RichTextEditor),
   {
     ssr: false,
-    loading: () => (
-      <div className="rounded-lg border border-light-stone p-4 min-h-[120px] flex items-center justify-center">
-        <p className="text-dark-text/40 text-sm">Loading editor...</p>
-      </div>
-    ),
+    loading: () => <EditorLoading />,
   }
 );
+
+function EditorLoading() {
+  const { t } = useI18n();
+  return (
+    <div className="rounded-lg border border-light-stone p-4 min-h-[120px] flex items-center justify-center">
+      <p className="text-dark-text/40 text-sm">{t.posts.loadingEditor}</p>
+    </div>
+  );
+}
 
 interface PostItemProps {
   id: string;
@@ -57,6 +65,7 @@ export function PostItem({
   currentUserRole,
   isLikedByUser: initialIsLiked,
 }: PostItemProps) {
+  const { locale, t } = useI18n();
   const [liked, setLiked] = useState(initialIsLiked);
   const [likeCount, setLikeCount] = useState(initialLikeCount);
   const [isEditing, setIsEditing] = useState(false);
@@ -107,7 +116,7 @@ export function PostItem({
   if (isDeleted) {
     return (
       <div className="rounded-lg border border-light-stone bg-light-stone/30 p-4 text-center text-base text-dark-text/40">
-        This reply has been deleted.
+        {t.posts.deleted}
       </div>
     );
   }
@@ -126,7 +135,7 @@ export function PostItem({
         <div className="mb-3 flex items-center gap-1.5">
           <CheckIcon className="h-4 w-4 text-olive-green" />
           <span className="text-sm font-semibold text-olive-green">
-            Best Answer
+            {t.posts.bestAnswer}
           </span>
         </div>
       )}
@@ -153,11 +162,11 @@ export function PostItem({
                 color={authorRole === "admin" ? "#C75B39" : "#6B8E23"}
                 className="mt-1"
               >
-                {authorRole}
+                {roleLabel(authorRole, t)}
               </Badge>
             )}
             <p className="mt-1 text-sm text-dark-text/40">
-              {authorReputation} rep
+              {fmt(t.posts.rep, { count: authorReputation })}
             </p>
           </div>
         </div>
@@ -183,7 +192,7 @@ export function PostItem({
                 variant="solid"
                 color={authorRole === "admin" ? "#C75B39" : "#6B8E23"}
               >
-                {authorRole}
+                {roleLabel(authorRole, t)}
               </Badge>
             )}
           </div>
@@ -198,7 +207,7 @@ export function PostItem({
               />
               <div className="flex gap-2">
                 <Button size="sm" isLoading={saving} onClick={handleSaveEdit}>
-                  Save
+                  {t.common.save}
                 </Button>
                 <Button
                   size="sm"
@@ -208,7 +217,7 @@ export function PostItem({
                     setEditContent(displayContent);
                   }}
                 >
-                  Cancel
+                  {t.common.cancel}
                 </Button>
               </div>
             </div>
@@ -222,8 +231,8 @@ export function PostItem({
           {/* Footer */}
           <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-light-stone pt-3">
             <span className="text-sm text-dark-text/40">
-              {formatRelativeTime(createdAt)}
-              {wasEdited && " (edited)"}
+              {formatRelativeTime(createdAt, locale)}
+              {wasEdited && t.posts.edited}
             </span>
 
             <div className="ml-auto flex items-center gap-2">
@@ -239,6 +248,7 @@ export function PostItem({
                 )}
               >
                 <HeartIcon filled={liked} className="h-4 w-4" />
+                <span className="sr-only">{t.posts.like}</span>
                 {likeCount > 0 && likeCount}
               </button>
 
@@ -248,13 +258,13 @@ export function PostItem({
                     onClick={() => setIsEditing(true)}
                     className="text-sm text-dark-text/40 transition-colors hover:text-dark-text"
                   >
-                    Edit
+                    {t.common.edit}
                   </button>
                   <button
                     onClick={() => setShowDeleteModal(true)}
                     className="text-sm text-dark-text/40 transition-colors hover:text-red-500"
                   >
-                    Delete
+                    {t.common.delete}
                   </button>
                 </>
               )}
@@ -267,11 +277,11 @@ export function PostItem({
       <Modal
         isOpen={showDeleteModal}
         onClose={() => setShowDeleteModal(false)}
-        title="Delete Reply"
+        title={t.posts.deleteReply}
         size="sm"
       >
         <p className="text-base text-dark-text/70">
-          Are you sure you want to delete this reply? This action cannot be undone.
+          {t.posts.deleteConfirm}
         </p>
         <div className="mt-4 flex justify-end gap-2">
           <Button
@@ -279,10 +289,10 @@ export function PostItem({
             size="sm"
             onClick={() => setShowDeleteModal(false)}
           >
-            Cancel
+            {t.common.cancel}
           </Button>
           <Button variant="danger" size="sm" onClick={handleDelete}>
-            Delete
+            {t.common.delete}
           </Button>
         </div>
       </Modal>

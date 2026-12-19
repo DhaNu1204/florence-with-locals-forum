@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { defaultLocale, getPathLocale, localizePath } from "@/lib/i18n/config";
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
   const redirectTo = searchParams.get("redirectTo") || "/";
+  const locale = getPathLocale(redirectTo) ?? defaultLocale;
 
   if (code) {
     const cookieStore = cookies();
@@ -39,6 +41,9 @@ export async function GET(request: Request) {
 
   // If no code or exchange failed, redirect to login with error
   return NextResponse.redirect(
-    new URL("/auth/login?error=Could+not+authenticate", origin)
+    new URL(
+      `${localizePath("/auth/login", locale)}?error=Could+not+authenticate`,
+      origin
+    )
   );
 }

@@ -4,12 +4,14 @@ import { useState, useCallback } from "react";
 import { PhotoWithUploader } from "@/types";
 import { getGalleryPhotos } from "@/app/actions/photo-actions";
 import { PhotoGrid } from "@/components/gallery/PhotoGrid";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 
 interface GalleryClientProps {
   initialPhotos: PhotoWithUploader[];
 }
 
 export function GalleryClient({ initialPhotos }: GalleryClientProps) {
+  const { t } = useI18n();
   const [photos, setPhotos] = useState<PhotoWithUploader[]>(initialPhotos);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(initialPhotos.length >= 24);
@@ -48,7 +50,8 @@ export function GalleryClient({ initialPhotos }: GalleryClientProps) {
           type="text"
           value={locationTag}
           onChange={(e) => setLocationTag(e.target.value)}
-          placeholder="Filter by location..."
+          placeholder={t.gallery.filterPlaceholder}
+          aria-label={t.gallery.filterPlaceholder}
           className="w-full rounded-lg border border-light-stone bg-white px-3.5 py-2.5 text-base text-dark-text placeholder-dark-text/40 focus:border-terracotta/30 focus:outline-none focus:ring-1 focus:ring-terracotta/20 sm:w-auto"
         />
 
@@ -57,15 +60,15 @@ export function GalleryClient({ initialPhotos }: GalleryClientProps) {
           onChange={(e) => setSort(e.target.value as "newest" | "oldest")}
           className="rounded-lg border border-light-stone bg-white px-3.5 py-2.5 text-base text-dark-text focus:border-terracotta/30 focus:outline-none focus:ring-1 focus:ring-terracotta/20"
         >
-          <option value="newest">Newest First</option>
-          <option value="oldest">Oldest First</option>
+          <option value="newest">{t.gallery.newestFirst}</option>
+          <option value="oldest">{t.gallery.oldestFirst}</option>
         </select>
 
         <button
           onClick={applyFilters}
           className="rounded-lg bg-terracotta px-5 py-2.5 text-base font-medium text-white transition-colors hover:bg-terracotta/90"
         >
-          Apply
+          {t.gallery.apply}
         </button>
       </div>
 

@@ -1,13 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/LocaleLink";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card, CardBody } from "@/components/ui/Card";
+import { useI18n } from "@/lib/i18n/I18nProvider";
+import { fmt, localizePath } from "@/lib/i18n/config";
 
 export default function ForgotPasswordPage() {
+  const { locale, t } = useI18n();
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -19,7 +22,7 @@ export default function ForgotPasswordPage() {
     setError("");
 
     if (!email.trim()) {
-      setError("Please enter your email address.");
+      setError(t.auth.enterEmail);
       return;
     }
 
@@ -27,7 +30,7 @@ export default function ForgotPasswordPage() {
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(
       email.trim(),
       {
-        redirectTo: `${window.location.origin}/auth/callback`,
+        redirectTo: `${window.location.origin}/auth/callback?redirectTo=${encodeURIComponent(localizePath("/", locale))}`,
       }
     );
 
@@ -51,17 +54,16 @@ export default function ForgotPasswordPage() {
             </svg>
           </div>
           <h1 className="font-heading text-2xl font-bold text-tuscan-brown">
-            Check Your Email
+            {t.auth.checkEmail}
           </h1>
           <p className="mt-3 text-base text-dark-text/60">
-            If an account exists for <strong className="text-dark-text">{email}</strong>,
-            we&apos;ve sent a password reset link. Please check your inbox.
+            {fmt(t.auth.resetSent, { email })}
           </p>
           <Link
             href="/auth/login"
             className="mt-6 inline-block text-base font-medium text-terracotta transition-colors hover:text-terracotta/80"
           >
-            Back to Log In
+            {t.auth.backToLogin}
           </Link>
         </div>
       </div>
@@ -73,10 +75,10 @@ export default function ForgotPasswordPage() {
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
           <h1 className="font-heading text-3xl font-bold text-tuscan-brown">
-            Reset Password
+            {t.auth.resetTitle}
           </h1>
           <p className="mt-2 text-base text-dark-text/60">
-            Enter your email and we&apos;ll send you a reset link
+            {t.auth.resetSubtitle}
           </p>
         </div>
 
@@ -89,9 +91,9 @@ export default function ForgotPasswordPage() {
             )}
 
             <Input
-              label="Email"
+              label={t.auth.email}
               type="email"
-              placeholder="you@example.com"
+              placeholder={t.auth.emailPlaceholder}
               value={email}
               onChange={(e) => setEmail((e.target as HTMLInputElement).value)}
               onKeyDown={(e) => e.key === "Enter" && handleReset()}
@@ -102,18 +104,18 @@ export default function ForgotPasswordPage() {
               isLoading={isLoading}
               onClick={handleReset}
             >
-              Send Reset Link
+              {t.auth.sendResetLink}
             </Button>
           </CardBody>
         </Card>
 
         <p className="mt-6 text-center text-base text-dark-text/60">
-          Remember your password?{" "}
+          {t.auth.rememberPassword}{" "}
           <Link
             href="/auth/login"
             className="font-medium text-terracotta transition-colors hover:text-terracotta/80"
           >
-            Log In
+            {t.auth.logIn}
           </Link>
         </p>
       </div>

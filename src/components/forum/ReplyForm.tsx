@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/LocaleLink";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { RichTextEditor } from "@/components/editor/RichTextEditor";
 import { createPost } from "@/app/actions/post-actions";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 
 interface ReplyFormProps {
   threadId: string;
@@ -24,6 +25,7 @@ export function ReplyForm({
   avatarUrl,
   onReplyCreated,
 }: ReplyFormProps) {
+  const { t } = useI18n();
   const [content, setContent] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -33,7 +35,7 @@ export function ReplyForm({
       <div className="rounded-lg border border-light-stone bg-light-stone/30 p-6 text-center">
         <LockIcon className="mx-auto h-8 w-8 text-dark-text/30" />
         <p className="mt-2 text-base text-dark-text/50">
-          This thread is locked. No new replies can be posted.
+          {t.replyForm.locked}
         </p>
       </div>
     );
@@ -47,9 +49,9 @@ export function ReplyForm({
             href="/auth/login"
             className="font-medium text-terracotta hover:text-terracotta/80 transition-colors"
           >
-            Log in
+            {t.replyForm.logIn}
           </Link>{" "}
-          to join the discussion.
+          {t.replyForm.toJoin}
         </p>
       </div>
     );
@@ -59,7 +61,7 @@ export function ReplyForm({
     setError("");
     const trimmed = content.trim();
     if (!trimmed || trimmed === "<p></p>") {
-      setError("Please write a reply before posting.");
+      setError(t.replyForm.emptyError);
       return;
     }
 
@@ -75,7 +77,7 @@ export function ReplyForm({
       setContent("");
       onReplyCreated?.();
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError(t.replyForm.genericError);
     } finally {
       setIsSubmitting(false);
     }
@@ -86,7 +88,7 @@ export function ReplyForm({
       <div className="mb-3 flex items-center gap-2">
         <Avatar src={avatarUrl} name={username} size="sm" />
         <span className="text-base text-dark-text/60">
-          Reply as{" "}
+          {t.replyForm.replyAs}{" "}
           <span className="font-medium text-dark-text">{username}</span>
         </span>
       </div>
@@ -100,13 +102,13 @@ export function ReplyForm({
       <RichTextEditor
         content={content}
         onChange={setContent}
-        placeholder="Write your reply..."
+        placeholder={t.replyForm.placeholder}
         minHeight="sm"
       />
 
       <div className="mt-3 flex sm:justify-end">
         <Button fullWidth className="sm:w-auto" isLoading={isSubmitting} onClick={handleSubmit}>
-          Post Reply
+          {t.replyForm.postReply}
         </Button>
       </div>
     </div>

@@ -5,6 +5,7 @@ import { PhotoWithUploader } from "@/types";
 import { Lightbox } from "./Lightbox";
 import { Button } from "@/components/ui/Button";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 
 interface PhotoGridProps {
   photos: PhotoWithUploader[];
@@ -20,12 +21,13 @@ export function PhotoGrid({
   loading,
 }: PhotoGridProps) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const { t } = useI18n();
 
   if (photos.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center rounded-lg bg-light-stone/50 py-16">
         <PhotoIcon className="mb-3 h-12 w-12 text-dark-text/20" />
-        <p className="text-base text-dark-text/50">No photos yet</p>
+        <p className="text-base text-dark-text/50">{t.gallery.noPhotos}</p>
       </div>
     );
   }
@@ -43,7 +45,7 @@ export function PhotoGrid({
             <div className="relative overflow-hidden rounded-lg">
               <ImageWithFallback
                 src={photo.thumbnail_url || photo.url}
-                alt={photo.caption || "Photo"}
+                alt={photo.caption || t.lightbox.photo}
                 className="w-full transition-transform duration-300 group-hover:scale-105"
                 loading="lazy"
               />
@@ -72,7 +74,7 @@ export function PhotoGrid({
             onClick={onLoadMore}
             isLoading={loading}
           >
-            Load More Photos
+            {t.gallery.loadMore}
           </Button>
         </div>
       )}

@@ -3,8 +3,12 @@
 import { useState, useEffect } from "react";
 import { socialAccounts, socialPosts } from "@/lib/constants/socialPosts";
 import { ReviewRatings } from "@/components/layout/ReviewRatings";
+import { useI18n } from "@/lib/i18n/I18nProvider";
+import { fmt } from "@/lib/i18n/config";
+import type { Messages } from "@/lib/i18n/messages";
 
 export function SocialSidebar() {
+  const { locale, t } = useI18n();
   const [copied, setCopied] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -19,7 +23,7 @@ export function SocialSidebar() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      window.prompt("Copy link:", url);
+      window.prompt(t.social.copyLinkPrompt, url);
     }
   };
 
@@ -33,7 +37,7 @@ export function SocialSidebar() {
       {/* Follow Us */}
       <div className="p-5">
         <h3 className="font-heading text-lg font-semibold text-tuscan-brown">
-          Follow Us
+          {t.social.followUs}
         </h3>
 
         <div className="mt-3 space-y-3">
@@ -46,7 +50,7 @@ export function SocialSidebar() {
                   {socialAccounts.facebook.name}
                 </p>
                 <p className="text-xs text-dark-text/50">
-                  {socialAccounts.facebook.followers} followers
+                  {fmt(t.social.followers, { count: socialAccounts.facebook.followers })}
                 </p>
               </div>
             </div>
@@ -57,7 +61,7 @@ export function SocialSidebar() {
               className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#1877F2] px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-[#1877F2]/90"
             >
               <FacebookIcon className="h-3.5 w-3.5" />
-              Follow on Facebook
+              {t.social.followOnFacebook}
             </a>
           </div>
 
@@ -70,7 +74,7 @@ export function SocialSidebar() {
                   @{socialAccounts.instagram.handle}
                 </p>
                 <p className="text-xs text-dark-text/50">
-                  {socialAccounts.instagram.followers} followers
+                  {fmt(t.social.followers, { count: socialAccounts.instagram.followers })}
                 </p>
               </div>
             </div>
@@ -81,7 +85,7 @@ export function SocialSidebar() {
               className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-[#833AB4] via-[#C13584] to-[#F77737] px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
             >
               <InstagramIcon className="h-3.5 w-3.5 text-white" />
-              Follow on Instagram
+              {t.social.followOnInstagram}
             </a>
           </div>
         </div>
@@ -93,7 +97,7 @@ export function SocialSidebar() {
       {/* Latest from Social */}
       <div className="p-5">
         <h3 className="font-heading text-lg font-semibold text-tuscan-brown">
-          Latest from Our Social
+          {t.social.latestFromSocial}
         </h3>
         <div className="mt-3 space-y-2.5">
           {socialPosts.map((post) => (
@@ -116,7 +120,7 @@ export function SocialSidebar() {
                   {post.text}
                 </p>
                 <p className="mt-0.5 text-xs text-dark-text/40">
-                  {mounted ? formatSocialDate(post.date) : "\u00A0"}
+                  {mounted ? formatSocialDate(post.date, locale, t) : "\u00A0"}
                 </p>
               </div>
             </a>
@@ -130,10 +134,10 @@ export function SocialSidebar() {
       {/* Share the Community */}
       <div className="p-5">
         <h3 className="font-heading text-lg font-semibold text-tuscan-brown">
-          Share the Community
+          {t.social.shareCommunity}
         </h3>
         <p className="mt-1 text-sm text-dark-text/50">
-          Love Florence? Spread the word!
+          {t.social.spreadTheWord}
         </p>
         <div className="mt-3 flex gap-2">
           <a
@@ -143,10 +147,10 @@ export function SocialSidebar() {
             className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#1877F2] px-2 py-2 text-xs font-medium text-white transition-colors hover:bg-[#1877F2]/90"
           >
             <FacebookIcon className="h-3.5 w-3.5" />
-            Share
+            {t.social.share}
           </a>
           <a
-            href="https://api.whatsapp.com/send?text=Join%20the%20Florence%20With%20Locals%20community%20forum!%20https%3A%2F%2Fforum.florencewithlocals.com"
+            href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`${t.social.whatsappText} https://forum.florencewithlocals.com`)}`}
             target="_blank"
             rel="noopener noreferrer"
             className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#25D366] px-2 py-2 text-xs font-medium text-white transition-colors hover:bg-[#25D366]/90"
@@ -159,7 +163,7 @@ export function SocialSidebar() {
             className="relative flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-light-stone px-2 py-2 text-xs font-medium text-dark-text/60 transition-colors hover:bg-light-stone hover:text-dark-text"
           >
             <LinkIcon className="h-3.5 w-3.5" />
-            {copied ? "Copied!" : "Copy"}
+            {copied ? t.social.copied : t.social.copy}
           </button>
         </div>
       </div>
@@ -167,15 +171,16 @@ export function SocialSidebar() {
   );
 }
 
-function formatSocialDate(dateStr: string): string {
+function formatSocialDate(dateStr: string, locale: string, t: Messages): string {
   const date = new Date(dateStr);
   const now = new Date();
   const diffMs = now.getTime() - date.getTime();
   const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-  if (diffDays === 0) return "Today";
-  if (diffDays === 1) return "Yesterday";
-  if (diffDays < 7) return `${diffDays} days ago`;
-  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  if (diffDays === 0) return t.social.today;
+  if (diffDays === 1) return t.social.yesterday;
+  if (diffDays < 7) return fmt(t.social.daysAgo, { count: diffDays });
+  const tag = locale === "es" ? "es-ES" : locale === "it" ? "it-IT" : "en-US";
+  return date.toLocaleDateString(tag, { month: "short", day: "numeric" });
 }
 
 // --- Inline SVG Icons ---

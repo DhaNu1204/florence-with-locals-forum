@@ -2,6 +2,8 @@
 
 import { useState, useRef, useCallback } from "react";
 import { Button } from "./Button";
+import { useI18n } from "@/lib/i18n/I18nProvider";
+import { fmt } from "@/lib/i18n/config";
 import {
   compressImage,
   validateFileSize,
@@ -27,6 +29,7 @@ export function PhotoUploader({
   multiple = true,
   remainingQuota = null,
 }: PhotoUploaderProps) {
+  const { t } = useI18n();
   const [previews, setPreviews] = useState<PreviewItem[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -43,7 +46,7 @@ export function PhotoUploader({
       const slotsLeft = effectiveMax - previews.length;
 
       if (slotsLeft <= 0) {
-        setErrors(["You've reached the photo limit."]);
+        setErrors([t.uploader.limitReached]);
         return;
       }
 
@@ -54,7 +57,7 @@ export function PhotoUploader({
       const results: PreviewItem[] = [];
 
       for (const file of toProcess) {
-        const validationError = validateFileSize(file);
+        const validationError = validateFileSize(file, t.uploader);
         if (validationError) {
           newErrors.push(`${file.name}: ${validationError}`);
           continue;
@@ -67,7 +70,7 @@ export function PhotoUploader({
             previewUrl: URL.createObjectURL(compressed.blob),
           });
         } catch {
-          newErrors.push(`${file.name}: Failed to process image.`);
+          newErrors.push(`${file.name}: ${t.uploader.processFailed}`);
         }
       }
 
@@ -75,7 +78,7 @@ export function PhotoUploader({
       setPreviews((prev) => [...prev, ...results].slice(0, effectiveMax));
       setProcessing(false);
     },
-    [effectiveMax, previews.length]
+    [effectiveMax, previews.length, t]
   );
 
   const handleDrop = useCallback(
@@ -117,8 +120,10 @@ export function PhotoUploader({
       {/* Remaining quota */}
       {remainingQuota !== null && (
         <p className="text-sm text-dark-text/50">
-          You can upload {remainingQuota} more photo
-          {remainingQuota !== 1 ? "s" : ""}
+          {fmt(
+            remainingQuota === 1 ? t.uploader.remainingOne : t.uploader.remainingOther,
+            { count: remainingQuota }
+          )}
         </p>
       )}
 
@@ -140,16 +145,15 @@ export function PhotoUploader({
         <UploadIcon className="mb-2 h-8 w-8 text-dark-text/30" />
         {processing ? (
           <p className="text-base font-medium text-dark-text/60">
-            Optimizing photos...
+            {t.uploader.optimizing}
           </p>
         ) : (
           <>
             <p className="text-base font-medium text-dark-text/60">
-              Drag & drop photos here, or click to browse
+              {t.uploader.dropHere}
             </p>
             <p className="mt-1 text-sm text-dark-text/40">
-              Max 10MB per file, up to {effectiveMax} photos. Auto-compressed
-              for fast uploads.
+              {fmt(t.uploader.limits, { max: effectiveMax })}
             </p>
           </>
         )}
@@ -182,7 +186,7 @@ export function PhotoUploader({
               <div className="relative aspect-square overflow-hidden rounded-lg">
                 <img
                   src={preview.previewUrl}
-                  alt={`Preview ${index + 1}`}
+                  alt={fmt(t.uploader.preview, { n: index + 1 })}
                   className="h-full w-full object-cover"
                 />
                 {/* Size overlay */}
@@ -199,7 +203,7 @@ export function PhotoUploader({
                   removeFile(index);
                 }}
                 className="absolute -right-1.5 -top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-red-500 text-sm text-white shadow opacity-100 sm:h-6 sm:w-6 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100"
-                aria-label="Remove photo"
+                aria-label={t.uploader.remove}
               >
                 &times;
               </button>
@@ -212,10 +216,13 @@ export function PhotoUploader({
       {previews.length > 0 && (
         <div className="flex items-center justify-between">
           <span className="text-sm text-dark-text/50">
-            {previews.length} photo{previews.length !== 1 ? "s" : ""} selected
+            {fmt(
+              previews.length === 1 ? t.uploader.selectedOne : t.uploader.selectedOther,
+              { count: previews.length }
+            )}
           </span>
           <Button onClick={handleUpload} isLoading={uploading} size="sm">
-            Upload
+            {t.uploader.upload}
           </Button>
         </div>
       )}

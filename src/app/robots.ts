@@ -8,7 +8,18 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: ["/", "/api/og"],
-      disallow: ["/admin/", "/settings/", "/auth/", "/api/", "/search", "/sentry-test", "/monitoring"],
+      disallow: [
+        "/api/",
+        "/sentry-test",
+        "/monitoring",
+        // Private pages in every language (/, /es, /it)
+        ...["", "/es", "/it"].flatMap((prefix) => [
+          `${prefix}/admin/`,
+          `${prefix}/settings/`,
+          `${prefix}/auth/`,
+          `${prefix}/search`,
+        ]),
+      ],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
   };

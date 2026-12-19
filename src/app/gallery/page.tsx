@@ -2,13 +2,16 @@ import { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { PhotoWithUploader } from "@/types";
 import { GalleryClient } from "./GalleryClient";
+import { getI18n, localizedAlternates } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Florence Photo Gallery",
-  description:
-    "Browse beautiful photos of Florence shared by our community of locals and visitors.",
-  alternates: { canonical: "/gallery" },
-};
+export function generateMetadata(): Metadata {
+  const { t } = getI18n();
+  return {
+    title: t.gallery.metaTitle,
+    description: t.gallery.metaDescription,
+    alternates: localizedAlternates("/gallery"),
+  };
+}
 
 export default async function GalleryPage() {
   const supabase = createClient();
@@ -25,15 +28,16 @@ export default async function GalleryPage() {
     .range(0, 23);
 
   const initialPhotos = (data || []) as unknown as PhotoWithUploader[];
+  const { t } = getI18n();
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
       <div className="mb-8">
         <h1 className="font-heading text-3xl font-bold text-dark-text">
-          Photo Gallery
+          {t.gallery.title}
         </h1>
         <p className="mt-2 text-base text-dark-text/60">
-          Beautiful moments from Florence, shared by our community.
+          {t.gallery.subtitle}
         </p>
       </div>
 

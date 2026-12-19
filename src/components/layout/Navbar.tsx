@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/ui/LocaleLink";
+import { useLocaleRouter } from "@/lib/i18n/I18nProvider";
 import { useAuth } from "@/lib/supabase/auth-context";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
@@ -10,6 +10,10 @@ import { Category } from "@/types";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { SearchInput } from "@/components/search/SearchInput";
 import { mainSiteUrl } from "@/lib/constants/business";
+import { useI18n } from "@/lib/i18n/I18nProvider";
+import { localizePath } from "@/lib/i18n/config";
+import { categoryName } from "@/lib/i18n/categories";
+import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 
 const BOOK_A_TOUR_URL = mainSiteUrl("/tours", "navbar");
 
@@ -21,7 +25,8 @@ interface NavbarProps {
 
 export function Navbar({ categories }: NavbarProps) {
   const { user, profile, isLoading, signOut } = useAuth();
-  const router = useRouter();
+  const router = useLocaleRouter();
+  const { locale, t } = useI18n();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [catDropdownOpen, setCatDropdownOpen] = useState(false);
   const [exploreDropdownOpen, setExploreDropdownOpen] = useState(false);
@@ -78,7 +83,7 @@ export function Navbar({ categories }: NavbarProps) {
       console.error("Navbar: signOut error:", err);
     }
     // Hard navigate to clear all client state reliably
-    window.location.href = "/";
+    window.location.href = localizePath("/", locale);
   };
 
   return (
@@ -91,15 +96,15 @@ export function Navbar({ categories }: NavbarProps) {
               <span className="hidden min-[400px]:inline">Florence With Locals</span>
               <span className="min-[400px]:hidden">FWL Forum</span>
             </span>
-            <span className="ml-2 hidden text-sm text-terracotta sm:inline">
-              Community Forum
+            <span className="ml-2 hidden whitespace-nowrap text-sm text-terracotta sm:inline xl:hidden 2xl:inline">
+              {t.nav.communityForum}
             </span>
           </div>
         </Link>
 
         {/* Center: Desktop nav links */}
-        <div className="hidden items-center gap-1 lg:flex">
-          <NavLink href="/">Home</NavLink>
+        <div className="hidden items-center gap-1 xl:flex">
+          <NavLink href="/">{t.nav.home}</NavLink>
 
           {/* Categories dropdown */}
           <div ref={catRef} className="relative">
@@ -108,9 +113,9 @@ export function Navbar({ categories }: NavbarProps) {
                 setCatDropdownOpen(!catDropdownOpen);
                 setExploreDropdownOpen(false);
               }}
-              className="flex items-center gap-1 rounded-lg px-3 py-2 text-base font-medium text-dark-text/70 transition-colors hover:bg-light-stone hover:text-dark-text"
+              className="flex items-center gap-1 whitespace-nowrap rounded-lg px-2 py-2 xl:px-3 text-base font-medium text-dark-text/70 transition-colors hover:bg-light-stone hover:text-dark-text"
             >
-              Categories
+              {t.nav.categories}
               <ChevronDownIcon
                 className={`h-4 w-4 transition-transform ${catDropdownOpen ? "rotate-180" : ""}`}
               />
@@ -125,7 +130,7 @@ export function Navbar({ categories }: NavbarProps) {
                     className="flex items-center gap-3 px-4 py-3 text-base text-dark-text/80 whitespace-nowrap transition-colors hover:bg-warm-cream"
                   >
                     <span className="text-lg">{cat.icon}</span>
-                    <span>{cat.name}</span>
+                    <span>{categoryName(cat, t)}</span>
                   </Link>
                 ))}
               </div>
@@ -139,9 +144,9 @@ export function Navbar({ categories }: NavbarProps) {
                 setExploreDropdownOpen(!exploreDropdownOpen);
                 setCatDropdownOpen(false);
               }}
-              className="flex items-center gap-1 rounded-lg px-3 py-2 text-base font-medium text-dark-text/70 transition-colors hover:bg-light-stone hover:text-dark-text"
+              className="flex items-center gap-1 whitespace-nowrap rounded-lg px-2 py-2 xl:px-3 text-base font-medium text-dark-text/70 transition-colors hover:bg-light-stone hover:text-dark-text"
             >
-              Explore
+              {t.nav.explore}
               <ChevronDownIcon
                 className={`h-4 w-4 transition-transform ${exploreDropdownOpen ? "rotate-180" : ""}`}
               />
@@ -156,14 +161,14 @@ export function Navbar({ categories }: NavbarProps) {
                     className="flex items-center gap-3 px-4 py-3 text-base text-dark-text/80 whitespace-nowrap transition-colors hover:bg-warm-cream"
                   >
                     <span className="text-lg">{cat.icon}</span>
-                    <span>{cat.name}</span>
+                    <span>{categoryName(cat, t)}</span>
                   </Link>
                 ))}
               </div>
             )}
           </div>
 
-          <NavLink href="/gallery">Gallery</NavLink>
+          <NavLink href="/gallery">{t.nav.gallery}</NavLink>
 
           <SearchInput />
 
@@ -171,17 +176,18 @@ export function Navbar({ categories }: NavbarProps) {
             href={BOOK_A_TOUR_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="ml-2 inline-flex items-center gap-1.5 rounded-full bg-olive-green px-5 py-2 text-sm font-bold text-white shadow-md transition-all duration-200 hover:bg-olive-green/90 hover:shadow-lg hover:scale-105 hover:animate-cta-glow"
+            className="ml-2 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-olive-green px-4 xl:px-5 py-2 text-sm font-bold text-white shadow-md transition-all duration-200 hover:bg-olive-green/90 hover:shadow-lg hover:scale-105 hover:animate-cta-glow"
           >
             <CompassIcon className="h-4 w-4" />
-            Book a Tour
+            {t.nav.bookATour}
           </a>
         </div>
 
         {/* Right: Auth area */}
         <div className="flex items-center gap-2">
           {/* Desktop auth */}
-          <div className="hidden lg:flex lg:items-center lg:gap-2">
+          <div className="hidden xl:flex xl:items-center xl:gap-2">
+            <LanguageSwitcher variant="desktop" />
             {isLoading && !loadingTimedOut ? (
               <div className="flex items-center gap-2">
                 <div className="h-8 w-8 animate-pulse rounded-full bg-light-stone" />
@@ -220,20 +226,20 @@ export function Navbar({ categories }: NavbarProps) {
                         href={`/u/${profile.username}`}
                         onClick={() => setUserDropdownOpen(false)}
                       >
-                        Profile
+                        {t.nav.profile}
                       </DropdownLink>
                       <DropdownLink
                         href="/settings"
                         onClick={() => setUserDropdownOpen(false)}
                       >
-                        Settings
+                        {t.nav.settings}
                       </DropdownLink>
                       <div className="my-1 border-t border-light-stone" />
                       <button
                         onClick={handleSignOut}
                         className="w-full px-4 py-3 text-left text-base text-red-600 whitespace-nowrap transition-colors hover:bg-red-50"
                       >
-                        Sign Out
+                        {t.nav.signOut}
                       </button>
                     </div>
                   )}
@@ -259,7 +265,7 @@ export function Navbar({ categories }: NavbarProps) {
                     <div className="absolute right-0 top-full z-50 mt-1 min-w-[220px] w-auto rounded-lg border border-gray-100 bg-white py-2 shadow-lg">
                       <div className="border-b border-light-stone px-4 pb-2 mb-1">
                         <p className="text-base font-medium text-dark-text whitespace-nowrap">
-                          {user.email?.split("@")[0] || "User"}
+                          {user.email?.split("@")[0] || t.nav.user}
                         </p>
                         <p className="text-sm text-dark-text/50 whitespace-nowrap">
                           {user.email || ""}
@@ -269,14 +275,14 @@ export function Navbar({ categories }: NavbarProps) {
                         href="/settings"
                         onClick={() => setUserDropdownOpen(false)}
                       >
-                        Settings
+                        {t.nav.settings}
                       </DropdownLink>
                       <div className="my-1 border-t border-light-stone" />
                       <button
                         onClick={handleSignOut}
                         className="w-full px-4 py-3 text-left text-base text-red-600 whitespace-nowrap transition-colors hover:bg-red-50"
                       >
-                        Sign Out
+                        {t.nav.signOut}
                       </button>
                     </div>
                   )}
@@ -289,13 +295,13 @@ export function Navbar({ categories }: NavbarProps) {
                   size="md"
                   onClick={() => router.push("/auth/login")}
                 >
-                  Log In
+                  {t.nav.logIn}
                 </Button>
                 <Button
                   size="md"
                   onClick={() => router.push("/auth/register")}
                 >
-                  Sign Up
+                  {t.nav.signUp}
                 </Button>
               </>
             )}
@@ -305,8 +311,8 @@ export function Navbar({ categories }: NavbarProps) {
           <button
             data-testid="mobile-menu-button"
             onClick={() => setMobileOpen(true)}
-            className="flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg text-dark-text/70 transition-colors hover:bg-light-stone lg:hidden"
-            aria-label="Open menu"
+            className="flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg text-dark-text/70 transition-colors hover:bg-light-stone xl:hidden"
+            aria-label={t.nav.openMenu}
           >
             <HamburgerIcon className="h-6 w-6" />
           </button>
@@ -315,7 +321,7 @@ export function Navbar({ categories }: NavbarProps) {
 
       {/* Mobile slide-in menu */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+        <div className="fixed inset-0 z-50 xl:hidden">
           <div
             className="fixed inset-0 bg-black/40"
             onClick={() => setMobileOpen(false)}
@@ -323,10 +329,11 @@ export function Navbar({ categories }: NavbarProps) {
           <div className="fixed inset-y-0 right-0 w-full max-w-sm bg-white shadow-xl">
             <div className="flex h-16 items-center justify-between border-b border-light-stone px-4">
               <span className="font-heading text-xl font-bold text-tuscan-brown">
-                Menu
+                {t.nav.menu}
               </span>
               <button
                 onClick={() => setMobileOpen(false)}
+                aria-label={t.nav.closeMenu}
                 className="rounded-lg p-2 text-dark-text/70 transition-colors hover:bg-light-stone"
               >
                 <CloseIcon className="h-6 w-6" />
@@ -351,9 +358,9 @@ export function Navbar({ categories }: NavbarProps) {
                   />
                   <div>
                     <p className="text-base font-medium text-dark-text">
-                      {user.email?.split("@")[0] || "User"}
+                      {user.email?.split("@")[0] || t.nav.user}
                     </p>
-                    <p className="text-sm text-dark-text/50">Loading profile...</p>
+                    <p className="text-sm text-dark-text/50">{t.nav.loadingProfile}</p>
                   </div>
                 </div>
               ) : user && profile ? (
@@ -382,7 +389,7 @@ export function Navbar({ categories }: NavbarProps) {
                       router.push("/auth/login");
                     }}
                   >
-                    Log In
+                    {t.nav.logIn}
                   </Button>
                   <Button
                     fullWidth
@@ -391,7 +398,7 @@ export function Navbar({ categories }: NavbarProps) {
                       router.push("/auth/register");
                     }}
                   >
-                    Sign Up
+                    {t.nav.signUp}
                   </Button>
                 </div>
               )}
@@ -404,7 +411,7 @@ export function Navbar({ categories }: NavbarProps) {
                 className="mb-4 flex items-center justify-center gap-2 rounded-full bg-olive-green px-5 py-3 text-base font-bold text-white shadow-md transition-all duration-200 active:scale-95"
               >
                 <CompassIcon className="h-5 w-5" />
-                Book a Tour
+                {t.nav.bookATour}
               </a>
 
               {/* Mobile nav links */}
@@ -412,7 +419,7 @@ export function Navbar({ categories }: NavbarProps) {
                 href="/"
                 onClick={() => setMobileOpen(false)}
               >
-                Home
+                {t.nav.home}
               </MobileNavLink>
 
               {/* Mobile Categories - expandable */}
@@ -421,7 +428,7 @@ export function Navbar({ categories }: NavbarProps) {
                   onClick={() => setMobileCatOpen(!mobileCatOpen)}
                   className="flex w-full items-center justify-between min-h-[48px] rounded-lg px-3 py-3 text-base font-semibold uppercase tracking-wider text-dark-text/60 transition-colors hover:bg-light-stone"
                 >
-                  <span>Categories</span>
+                  <span>{t.nav.categories}</span>
                   <ChevronDownIcon
                     className={`h-4 w-4 transition-transform ${mobileCatOpen ? "rotate-180" : ""}`}
                   />
@@ -435,7 +442,7 @@ export function Navbar({ categories }: NavbarProps) {
                         onClick={() => setMobileOpen(false)}
                       >
                         <span className="mr-2">{cat.icon}</span>
-                        {cat.name}
+                        {categoryName(cat, t)}
                       </MobileNavLink>
                     ))}
                   </div>
@@ -448,7 +455,7 @@ export function Navbar({ categories }: NavbarProps) {
                   onClick={() => setMobileExploreOpen(!mobileExploreOpen)}
                   className="flex w-full items-center justify-between min-h-[48px] rounded-lg px-3 py-3 text-base font-semibold uppercase tracking-wider text-olive-green/70 transition-colors hover:bg-light-stone"
                 >
-                  <span>Explore</span>
+                  <span>{t.nav.explore}</span>
                   <ChevronDownIcon
                     className={`h-4 w-4 transition-transform ${mobileExploreOpen ? "rotate-180" : ""}`}
                   />
@@ -462,7 +469,7 @@ export function Navbar({ categories }: NavbarProps) {
                         onClick={() => setMobileOpen(false)}
                       >
                         <span className="mr-2">{cat.icon}</span>
-                        {cat.name}
+                        {categoryName(cat, t)}
                       </MobileNavLink>
                     ))}
                   </div>
@@ -473,13 +480,13 @@ export function Navbar({ categories }: NavbarProps) {
                 href="/gallery"
                 onClick={() => setMobileOpen(false)}
               >
-                Gallery
+                {t.nav.gallery}
               </MobileNavLink>
               <MobileNavLink
                 href="/search"
                 onClick={() => setMobileOpen(false)}
               >
-                Search
+                {t.nav.search}
               </MobileNavLink>
 
               {/* Mobile user links */}
@@ -490,22 +497,27 @@ export function Navbar({ categories }: NavbarProps) {
                     href={`/u/${profile.username}`}
                     onClick={() => setMobileOpen(false)}
                   >
-                    Profile
+                    {t.nav.profile}
                   </MobileNavLink>
                   <MobileNavLink
                     href="/settings"
                     onClick={() => setMobileOpen(false)}
                   >
-                    Settings
+                    {t.nav.settings}
                   </MobileNavLink>
                   <button
                     onClick={handleSignOut}
                     className="w-full min-h-[48px] rounded-lg px-3 py-3 text-left text-base text-red-600 transition-colors hover:bg-red-50"
                   >
-                    Sign Out
+                    {t.nav.signOut}
                   </button>
                 </>
               )}
+
+              <div className="my-3 border-t border-light-stone" />
+              <div className="px-3 py-2">
+                <LanguageSwitcher variant="mobile" />
+              </div>
             </div>
           </div>
         </div>
@@ -526,7 +538,7 @@ function NavLink({
   return (
     <Link
       href={href}
-      className="rounded-lg px-3 py-2 text-base font-medium text-dark-text/70 transition-colors hover:bg-light-stone hover:text-dark-text"
+      className="whitespace-nowrap rounded-lg px-2 py-2 xl:px-3 text-base font-medium text-dark-text/70 transition-colors hover:bg-light-stone hover:text-dark-text"
     >
       {children}
     </Link>

@@ -1,11 +1,14 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/ui/LocaleLink";
 import { createClient } from "@/lib/supabase/server";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { formatRelativeTime, formatFullDate } from "@/lib/utils/formatDate";
 import { truncate, stripHtml } from "@/lib/utils/truncate";
+import { getI18n } from "@/lib/i18n/server";
+import { fmt } from "@/lib/i18n/config";
+import { roleLabel } from "@/lib/i18n/roles";
 
 interface Props {
   params: { username: string };
@@ -13,20 +16,22 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const supabase = createClient();
+  const { t } = getI18n();
   const { data: profile } = await supabase
     .from("profiles")
     .select("username, full_name, bio")
     .eq("username", params.username)
     .single();
 
-  if (!profile) return { title: "User Not Found" };
+  if (!profile) return { title: t.profile.notFound };
 
   return {
     title: `${profile.full_name || profile.username} (@${profile.username})`,
+    // Profile content is the same in every language: canonical stays English.
     alternates: { canonical: `/u/${profile.username}` },
     description: profile.bio
       ? truncate(stripHtml(profile.bio), 155)
-      : `View ${profile.username}'s profile on Florence With Locals Forum`,
+      : fmt(t.profile.viewProfile, { name: profile.username }),
   };
 }
 
@@ -41,6 +46,7 @@ export default async function UserProfilePage({ params }: Props) {
     .single();
 
   if (!profile) notFound();
+  const { locale, t } = getI18n();
 
   // Check if banned
   if (profile.is_banned) {
@@ -48,10 +54,10 @@ export default async function UserProfilePage({ params }: Props) {
       <div className="mx-auto max-w-4xl px-4 py-16 text-center">
         <div className="rounded-lg bg-red-50 p-8">
           <h1 className="font-heading text-2xl font-bold text-red-800">
-            Account Suspended
+            {t.profile.suspendedTitle}
           </h1>
           <p className="mt-2 text-base text-red-600">
-            This account has been suspended.
+            {t.profile.suspendedText}
           </p>
         </div>
       </div>
@@ -132,7 +138,7 @@ export default async function UserProfilePage({ params }: Props) {
                         : "#5D4037"
                 }
               >
-                {profile.role}
+                {roleLabel(profile.role, t)}
               </Badge>
             </div>
 
@@ -162,12 +168,12 @@ export default async function UserProfilePage({ params }: Props) {
                   className="flex items-center gap-1 text-terracotta hover:underline"
                 >
                   <LinkIcon className="h-4 w-4" />
-                  Website
+                  {t.profile.website}
                 </a>
               )}
               <span className="flex items-center gap-1">
                 <CalendarIcon className="h-4 w-4" />
-                Joined {formatFullDate(profile.joined_at)}
+                {fmt(t.profile.joined, { date: formatFullDate(profile.joined_at, locale) })}
               </span>
             </div>
 
@@ -176,7 +182,7 @@ export default async function UserProfilePage({ params }: Props) {
                 href="/settings"
                 className="mt-4 inline-block rounded-lg border border-light-stone px-4 py-2 text-base font-medium text-dark-text/70 transition-colors hover:bg-light-stone"
               >
-                Edit Profile
+                {t.profile.editProfile}
               </Link>
             )}
           </div>
@@ -186,17 +192,17 @@ export default async function UserProfilePage({ params }: Props) {
         <div className="mt-6 grid grid-cols-3 gap-4 border-t border-light-stone pt-4">
           <div className="text-center">
             <p className="text-xl font-bold text-dark-text">{threadCount}</p>
-            <p className="text-sm text-dark-text/50">Threads</p>
+            <p className="text-sm text-dark-text/50">{t.profile.threads}</p>
           </div>
           <div className="text-center">
             <p className="text-xl font-bold text-dark-text">{replyCount}</p>
-            <p className="text-sm text-dark-text/50">Replies</p>
+            <p className="text-sm text-dark-text/50">{t.profile.replies}</p>
           </div>
           <div className="text-center">
             <p className="text-xl font-bold text-terracotta">
               {profile.reputation_points}
             </p>
-            <p className="text-sm text-dark-text/50">Reputation</p>
+            <p className="text-sm text-dark-text/50">{t.profile.reputation}</p>
           </div>
         </div>
       </div>
@@ -204,10 +210,10 @@ export default async function UserProfilePage({ params }: Props) {
       {/* Recent Threads */}
       <section className="mt-8">
         <h2 className="mb-4 font-heading text-xl font-bold text-dark-text">
-          Recent Threads
+          {t.profile.recentThreads}
         </h2>
         {threads.length === 0 ? (
-          <p className="text-base text-dark-text/40">No threads yet.</p>
+          <p className="text-base text-dark-text/40">{t.profile.noThreads}</p>
         ) : (
           <div className="space-y-3">
             {threads.map((thread: Record<string, unknown>) => (
@@ -222,9 +228,11 @@ export default async function UserProfilePage({ params }: Props) {
                       {thread.title as string}
                     </h3>
                     <p className="mt-1 text-sm text-dark-text/50">
-                      {formatRelativeTime(thread.created_at as string)} &middot;{" "}
-                      {thread.reply_count as number} replies &middot;{" "}
-                      {thread.view_count as number} views
+                      {formatRelativeTime(thread.created_at as string, locale)} &middot;{" "}
+                      {fmt(t.profile.threadMeta, {
+                        replies: thread.reply_count as number,
+                        views: thread.view_count as number,
+                      })}
                     </p>
                   </div>
                 </div>
@@ -237,10 +245,10 @@ export default async function UserProfilePage({ params }: Props) {
       {/* Recent Replies */}
       <section className="mt-8">
         <h2 className="mb-4 font-heading text-xl font-bold text-dark-text">
-          Recent Replies
+          {t.profile.recentReplies}
         </h2>
         {replies.length === 0 ? (
-          <p className="text-base text-dark-text/40">No replies yet.</p>
+          <p className="text-base text-dark-text/40">{t.profile.noReplies}</p>
         ) : (
           <div className="space-y-3">
             {replies.map((reply: Record<string, unknown>) => {
@@ -253,14 +261,14 @@ export default async function UserProfilePage({ params }: Props) {
                 >
                   {threadData && (
                     <p className="mb-1 text-sm font-medium text-terracotta">
-                      Re: {threadData.title as string}
+                      {fmt(t.profile.re, { title: threadData.title as string })}
                     </p>
                   )}
                   <p className="text-base text-dark-text/70">
                     {truncate(stripHtml(reply.content as string), 150)}
                   </p>
                   <p className="mt-1 text-sm text-dark-text/40">
-                    {formatRelativeTime(reply.created_at as string)}
+                    {formatRelativeTime(reply.created_at as string, locale)}
                   </p>
                 </Link>
               );
@@ -273,7 +281,7 @@ export default async function UserProfilePage({ params }: Props) {
       {photos.length > 0 && (
         <section className="mt-8">
           <h2 className="mb-4 font-heading text-xl font-bold text-dark-text">
-            Photos
+            {t.profile.photos}
           </h2>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {photos.map((photo: Record<string, unknown>) => (
@@ -283,7 +291,7 @@ export default async function UserProfilePage({ params }: Props) {
               >
                 <img
                   src={photo.url as string}
-                  alt={(photo.caption as string) || "Photo"}
+                  alt={(photo.caption as string) || t.lightbox.photo}
                   className="h-full w-full object-cover"
                   loading="lazy"
                 />

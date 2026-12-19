@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/LocaleLink";
 import {
   getUnreadCount,
   getNotifications,
@@ -9,8 +9,11 @@ import {
 } from "@/app/actions/notification-actions";
 import { NotificationWithActor } from "@/types";
 import { NotificationItem } from "./NotificationItem";
+import { useI18n } from "@/lib/i18n/I18nProvider";
+import { fmt } from "@/lib/i18n/config";
 
 export function NotificationBell() {
+  const { t } = useI18n();
   const [unreadCount, setUnreadCount] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState<NotificationWithActor[]>([]);
@@ -68,7 +71,7 @@ export function NotificationBell() {
       <button
         onClick={handleOpen}
         className="relative rounded-lg p-2 text-dark-text/50 transition-colors hover:bg-light-stone hover:text-dark-text"
-        aria-label="Notifications"
+        aria-label={t.notifications.title}
       >
         <BellIcon className="h-5 w-5" />
         {unreadCount > 0 && (
@@ -82,11 +85,11 @@ export function NotificationBell() {
         <div className="absolute right-0 top-full z-50 mt-1 w-80 max-w-[calc(100vw-2rem)] rounded-lg border border-light-stone bg-white shadow-lg">
           <div className="flex items-center justify-between border-b border-light-stone px-4 py-3">
             <h3 className="text-base font-semibold text-dark-text">
-              Notifications
+              {t.notifications.title}
             </h3>
             {unreadCount > 0 && (
               <span className="text-sm text-terracotta">
-                {unreadCount} unread
+                {fmt(t.notifications.unread, { count: unreadCount })}
               </span>
             )}
           </div>
@@ -98,7 +101,7 @@ export function NotificationBell() {
               </div>
             ) : notifications.length === 0 ? (
               <p className="px-4 py-8 text-center text-base text-dark-text/40">
-                No notifications yet
+                {t.notifications.emptyShort}
               </p>
             ) : (
               notifications.map((notification) => (
@@ -118,7 +121,7 @@ export function NotificationBell() {
               onClick={() => setIsOpen(false)}
               className="block text-center text-sm font-medium text-terracotta hover:underline"
             >
-              View all notifications
+              {t.notifications.viewAll}
             </Link>
           </div>
         </div>

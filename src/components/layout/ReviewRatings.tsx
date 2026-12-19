@@ -1,11 +1,17 @@
+"use client";
+
 import { reviewProfiles } from "@/lib/constants/business";
+import { useI18n } from "@/lib/i18n/I18nProvider";
+import { fmt } from "@/lib/i18n/config";
+import { formatNumber } from "@/lib/utils/formatDate";
 
 /** Star ratings from the public review profiles, each linking to its profile. */
 export function ReviewRatings() {
+  const { locale, t } = useI18n();
   return (
     <div className="p-5">
       <h3 className="font-heading text-lg font-semibold text-tuscan-brown">
-        Rated by our guests
+        {t.social.ratedByGuests}
       </h3>
       <ul className="mt-3 space-y-2">
         {reviewProfiles.map((p) => (
@@ -23,7 +29,7 @@ export function ReviewRatings() {
                   {p.rating.toFixed(1)}
                 </span>
                 <span className="text-dark-text/50">
-                  ({p.count.toLocaleString("en-US")} reviews)
+                  {fmt(t.social.reviewsCount, { count: formatNumber(p.count, locale) })}
                 </span>
               </span>
             </a>

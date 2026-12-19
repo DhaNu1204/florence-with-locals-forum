@@ -4,6 +4,8 @@ import { useState } from "react";
 import { PhotoWithUploader } from "@/types";
 import { Lightbox } from "@/components/gallery/Lightbox";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
+import { useI18n } from "@/lib/i18n/I18nProvider";
+import { fmt } from "@/lib/i18n/config";
 
 interface ThreadPhotosProps {
   photos: PhotoWithUploader[];
@@ -11,6 +13,7 @@ interface ThreadPhotosProps {
 
 export function ThreadPhotos({ photos }: ThreadPhotosProps) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const { t } = useI18n();
 
   if (photos.length === 0) return null;
 
@@ -18,7 +21,7 @@ export function ThreadPhotos({ photos }: ThreadPhotosProps) {
     <div className="mt-6">
       <h3 className="mb-3 flex items-center gap-2 font-heading text-lg font-semibold text-tuscan-brown">
         <CameraIcon className="h-5 w-5" />
-        Photos ({photos.length})
+        {fmt(t.photos.heading, { count: photos.length })}
       </h3>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -31,7 +34,7 @@ export function ThreadPhotos({ photos }: ThreadPhotosProps) {
             <div className="relative aspect-[4/3]">
               <ImageWithFallback
                 src={photo.thumbnail_url || photo.url}
-                alt={photo.caption || "Thread photo"}
+                alt={photo.caption || t.photos.threadPhotoAlt}
                 className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 loading="lazy"
               />
