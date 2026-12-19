@@ -1,5 +1,7 @@
-import Link from "next/link";
+import Link from "@/components/ui/LocaleLink";
 import { formatRelativeTime } from "@/lib/utils/formatDate";
+import { getI18n } from "@/lib/i18n/server";
+import { fmt } from "@/lib/i18n/config";
 
 interface LatestThread {
   title: string;
@@ -29,6 +31,7 @@ export function CategoryCard({
   postCount,
   latestThread,
 }: CategoryCardProps) {
+  const { locale, t } = getI18n();
   return (
     <Link
       href={`/c/${slug}`}
@@ -54,8 +57,8 @@ export function CategoryCard({
 
           {/* Stats */}
           <div className="mt-3 flex items-center gap-4 text-sm text-dark-text/45">
-            <span>{threadCount} threads</span>
-            <span>{postCount} posts</span>
+            <span>{fmt(t.categoryCard.threads, { count: threadCount })}</span>
+            <span>{fmt(t.categoryCard.posts, { count: postCount })}</span>
           </div>
 
           {/* Latest thread */}
@@ -65,8 +68,8 @@ export function CategoryCard({
                 <span className="font-medium">{latestThread.title}</span>
               </p>
               <p className="mt-0.5 truncate text-sm text-dark-text/40">
-                by {latestThread.author_username} &middot;{" "}
-                {formatRelativeTime(latestThread.created_at)}
+                {fmt(t.categoryCard.by, { name: latestThread.author_username })} &middot;{" "}
+                {formatRelativeTime(latestThread.created_at, locale)}
               </p>
             </div>
           )}

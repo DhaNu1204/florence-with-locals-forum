@@ -1,21 +1,27 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import Link from "@/components/ui/LocaleLink";
+import { useSearchParams } from "next/navigation";
+import { useI18n, useLocaleRouter } from "@/lib/i18n/I18nProvider";
+import { localizePath } from "@/lib/i18n/config";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card, CardBody } from "@/components/ui/Card";
 
 export function LoginForm() {
-  const router = useRouter();
+  const router = useLocaleRouter();
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get("redirectTo") || "/";
+  const { locale, t } = useI18n();
+  const callbackError = searchParams.get("error");
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(
+    callbackError ? t.auth.couldNotAuthenticate : ""
+  );
   const [isLoading, setIsLoading] = useState(false);
 
   const supabase = createClient();
@@ -24,11 +30,11 @@ export function LoginForm() {
     setError("");
 
     if (!email.trim()) {
-      setError("Please enter your email address.");
+      setError(t.auth.enterEmail);
       return;
     }
     if (!password) {
-      setError("Please enter your password.");
+      setError(t.auth.enterPassword);
       return;
     }
 
@@ -39,7 +45,14 @@ export function LoginForm() {
     });
 
     if (authError) {
-      setError(authError.message);
+      const msg = authError.message;
+      if (msg.includes("Invalid login credentials")) {
+        setError(t.auth.invalidCredentials);
+      } else if (msg.includes("Email not confirmed")) {
+        setError(t.auth.emailNotConfirmed);
+      } else {
+        setError(msg);
+      }
       setIsLoading(false);
       return;
     }
@@ -53,7 +66,7 @@ export function LoginForm() {
     const { error: authError } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/auth/callback?redirectTo=${encodeURIComponent(redirectTo)}`,
+        redirectTo: `${window.location.origin}/auth/callback?redirectTo=${encodeURIComponent(localizePath(redirectTo, locale))}`,
       },
     });
 
@@ -67,10 +80,10 @@ export function LoginForm() {
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
           <h1 className="font-heading text-3xl font-bold text-tuscan-brown">
-            Welcome Back
+            {t.auth.welcomeBack}
           </h1>
           <p className="mt-2 text-base text-dark-text/60">
-            Sign in to the Florence With Locals community
+            {t.auth.signInSubtitle}
           </p>
         </div>
 
@@ -83,18 +96,18 @@ export function LoginForm() {
             )}
 
             <Input
-              label="Email"
+              label={t.auth.email}
               type="email"
-              placeholder="you@example.com"
+              placeholder={t.auth.emailPlaceholder}
               value={email}
               onChange={(e) => setEmail((e.target as HTMLInputElement).value)}
               onKeyDown={(e) => e.key === "Enter" && handleLogin()}
             />
 
             <Input
-              label="Password"
+              label={t.auth.password}
               type="password"
-              placeholder="Your password"
+              placeholder={t.auth.passwordPlaceholder}
               value={password}
               onChange={(e) => setPassword((e.target as HTMLInputElement).value)}
               onKeyDown={(e) => e.key === "Enter" && handleLogin()}
@@ -105,7 +118,7 @@ export function LoginForm() {
                 href="/auth/forgot-password"
                 className="text-base text-terracotta transition-colors hover:text-terracotta/80"
               >
-                Forgot password?
+                {t.auth.forgotPassword}
               </Link>
             </div>
 
@@ -114,7 +127,7 @@ export function LoginForm() {
               isLoading={isLoading}
               onClick={handleLogin}
             >
-              Log In
+              {t.auth.logIn}
             </Button>
 
             <div className="relative my-2">
@@ -123,7 +136,7 @@ export function LoginForm() {
               </div>
               <div className="relative flex justify-center">
                 <span className="bg-white px-3 text-sm text-dark-text/40">
-                  or
+                  {t.auth.or}
                 </span>
               </div>
             </div>
@@ -134,18 +147,18 @@ export function LoginForm() {
               onClick={handleGoogleLogin}
             >
               <GoogleIcon />
-              Continue with Google
+              {t.auth.continueWithGoogle}
             </Button>
           </CardBody>
         </Card>
 
         <p className="mt-6 text-center text-base text-dark-text/60">
-          Don&apos;t have an account?{" "}
+          {t.auth.noAccount}{" "}
           <Link
             href="/auth/register"
             className="font-medium text-terracotta transition-colors hover:text-terracotta/80"
           >
-            Sign Up
+            {t.auth.signUp}
           </Link>
         </p>
       </div>

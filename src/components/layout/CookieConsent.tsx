@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/LocaleLink";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 
 const CONSENT_KEY = "fwl_cookie_consent";
 const CONSENT_EVENT = "cookie-consent-updated";
@@ -13,6 +14,7 @@ function dispatchConsentUpdate() {
 }
 
 export function CookieConsent() {
+  const { t } = useI18n();
   const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
@@ -86,14 +88,12 @@ export function CookieConsent() {
       <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-light-stone bg-white p-4 shadow-lg sm:p-5 overflow-hidden">
         <div className="mx-auto flex max-w-4xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <p className="text-sm text-dark-text/70 sm:text-base">
-            We use essential cookies to keep you logged in and optional Google
-            Analytics cookies to understand how visitors use the forum. Learn
-            more in our{" "}
+            {t.cookies.bannerText}{" "}
             <Link
               href="/cookie-policy"
               className="font-medium text-terracotta hover:underline"
             >
-              Cookie Policy
+              {t.cookies.cookiePolicy}
             </Link>
             .
           </p>
@@ -105,7 +105,7 @@ export function CookieConsent() {
               className="sm:w-auto"
               onClick={openSettings}
             >
-              Cookie Settings
+              {t.cookies.settings}
             </Button>
             <Button
               variant="ghost"
@@ -114,10 +114,10 @@ export function CookieConsent() {
               className="sm:w-auto"
               onClick={handleReject}
             >
-              Reject
+              {t.cookies.reject}
             </Button>
             <Button size="sm" fullWidth className="sm:w-auto" onClick={handleAccept}>
-              Accept
+              {t.cookies.accept}
             </Button>
           </div>
         </div>
@@ -126,18 +126,17 @@ export function CookieConsent() {
       <Modal
         isOpen={showSettings}
         onClose={() => setShowSettings(false)}
-        title="Cookie Settings"
+        title={t.cookies.settings}
       >
         <div className="space-y-4">
           {/* Essential */}
           <div className="flex items-start justify-between gap-4 rounded-lg border border-light-stone p-4">
             <div>
               <p className="text-base font-medium text-dark-text">
-                Essential Cookies
+                {t.cookies.essentialTitle}
               </p>
               <p className="mt-1 text-sm text-dark-text/50">
-                Required for authentication and session management. Cannot be
-                disabled.
+                {t.cookies.essentialText}
               </p>
             </div>
             <div className="relative h-6 w-11 shrink-0 rounded-full bg-olive-green">
@@ -149,18 +148,17 @@ export function CookieConsent() {
           <div className="flex items-start justify-between gap-4 rounded-lg border border-light-stone p-4">
             <div>
               <p className="text-base font-medium text-dark-text">
-                Analytics Cookies
+                {t.cookies.analyticsTitle}
               </p>
               <p className="mt-1 text-sm text-dark-text/50">
-                Google Analytics &mdash; helps us understand how visitors use the
-                forum. Collects anonymous usage data with anonymized IP
-                addresses.
+                {t.cookies.analyticsText}
               </p>
             </div>
             <button
               type="button"
               role="switch"
               aria-checked={analyticsEnabled}
+              aria-label={t.cookies.analyticsTitle}
               onClick={() => setAnalyticsEnabled(!analyticsEnabled)}
               className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
                 analyticsEnabled ? "bg-olive-green" : "bg-dark-text/20"
@@ -179,9 +177,9 @@ export function CookieConsent() {
               variant="ghost"
               onClick={() => setShowSettings(false)}
             >
-              Cancel
+              {t.common.cancel}
             </Button>
-            <Button onClick={handleSaveSettings}>Save Settings</Button>
+            <Button onClick={handleSaveSettings}>{t.cookies.saveSettings}</Button>
           </div>
         </div>
       </Modal>

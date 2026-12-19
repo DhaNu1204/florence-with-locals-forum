@@ -1,9 +1,6 @@
 import { mainSiteUrl, type Tour } from "@/lib/constants/business";
+import { getI18n } from "@/lib/i18n/server";
 
-const priceFormat = new Intl.NumberFormat("en-IE", {
-  style: "currency",
-  currency: "EUR",
-});
 
 export function RelatedTours({
   tours,
@@ -13,6 +10,11 @@ export function RelatedTours({
   threadSlug: string;
 }) {
   if (tours.length === 0) return null;
+  const { locale, t } = getI18n();
+  const priceFormat = new Intl.NumberFormat(
+    locale === "es" ? "es-ES" : locale === "it" ? "it-IT" : "en-IE",
+    { style: "currency", currency: "EUR" }
+  );
 
   return (
     <section
@@ -23,11 +25,10 @@ export function RelatedTours({
         id="related-tours-heading"
         className="font-heading text-lg font-semibold text-tuscan-brown sm:text-xl"
       >
-        See it with a local guide
+        {t.relatedTours.heading}
       </h2>
       <p className="mt-1 text-sm text-dark-text/60">
-        Tours by Florence With Locals, booked on our main site with instant
-        confirmation.
+        {t.relatedTours.intro}
       </p>
 
       <ul className="mt-4 grid gap-3 sm:grid-cols-3">
@@ -40,11 +41,11 @@ export function RelatedTours({
               {tour.name}
             </p>
             <p className="mb-4 mt-1 flex-1 text-sm text-dark-text/60">
-              From{" "}
+              {t.relatedTours.from}{" "}
               <span className="font-semibold text-tuscan-brown">
                 {priceFormat.format(tour.price)}
               </span>{" "}
-              per person
+              {t.relatedTours.perPerson}
             </p>
             <a
               href={mainSiteUrl(`/tours/${tour.slug}`, "related_tours", threadSlug, "book")}
@@ -52,7 +53,7 @@ export function RelatedTours({
               rel="noopener"
               className="inline-flex items-center justify-center rounded-full bg-olive-green px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-olive-green/90"
             >
-              Check availability
+              {t.relatedTours.checkAvailability}
             </a>
           </li>
         ))}

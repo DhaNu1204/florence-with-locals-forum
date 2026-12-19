@@ -10,6 +10,7 @@ import { useCallback, useRef, useState } from "react";
 import { cn } from "@/lib/utils/cn";
 import { createClient } from "@/lib/supabase/client";
 import { compressImage, validateFileSize } from "@/lib/utils/imageCompression";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 
 interface RichTextEditorProps {
   content?: string;
@@ -21,9 +22,10 @@ interface RichTextEditorProps {
 export function RichTextEditor({
   content = "",
   onChange,
-  placeholder = "Share your thoughts...",
+  placeholder,
   minHeight = "md",
 }: RichTextEditorProps) {
+  const { t } = useI18n();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [imageUploading, setImageUploading] = useState(false);
 
@@ -47,7 +49,7 @@ export function RichTextEditor({
         HTMLAttributes: { rel: "noopener noreferrer nofollow", target: "_blank" },
       }),
       ImageExt.configure({ inline: false }),
-      Placeholder.configure({ placeholder }),
+      Placeholder.configure({ placeholder: placeholder ?? t.editor.defaultPlaceholder }),
     ],
     content,
     onUpdate: handleUpdate,
@@ -71,7 +73,7 @@ export function RichTextEditor({
       if (!file || !editor) return;
 
       // Validate before processing
-      const validationError = validateFileSize(file);
+      const validationError = validateFileSize(file, t.uploader);
       if (validationError) {
         alert(validationError);
         if (fileInputRef.current) fileInputRef.current.value = "";
@@ -115,7 +117,7 @@ export function RichTextEditor({
         if (fileInputRef.current) fileInputRef.current.value = "";
       }
     },
-    [editor]
+    [editor, t.uploader]
   );
 
   if (!editor) {
@@ -144,21 +146,21 @@ export function RichTextEditor({
         <ToolbarBtn
           active={editor.isActive("bold")}
           onClick={() => editor.chain().focus().toggleBold().run()}
-          title="Bold"
+          title={t.editor.bold}
         >
           <span className="font-bold">B</span>
         </ToolbarBtn>
         <ToolbarBtn
           active={editor.isActive("italic")}
           onClick={() => editor.chain().focus().toggleItalic().run()}
-          title="Italic"
+          title={t.editor.italic}
         >
           <span className="italic">I</span>
         </ToolbarBtn>
         <ToolbarBtn
           active={editor.isActive("underline")}
           onClick={() => editor.chain().focus().toggleUnderline().run()}
-          title="Underline"
+          title={t.editor.underline}
         >
           <span className="underline">U</span>
         </ToolbarBtn>
@@ -168,14 +170,14 @@ export function RichTextEditor({
         <ToolbarBtn
           active={editor.isActive("heading", { level: 2 })}
           onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-          title="Heading 2"
+          title={t.editor.heading2}
         >
           H2
         </ToolbarBtn>
         <ToolbarBtn
           active={editor.isActive("heading", { level: 3 })}
           onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-          title="Heading 3"
+          title={t.editor.heading3}
         >
           H3
         </ToolbarBtn>
@@ -185,33 +187,33 @@ export function RichTextEditor({
         <ToolbarBtn
           active={false}
           onClick={() => {
-            const url = window.prompt("Enter URL:");
+            const url = window.prompt(t.editor.enterUrl);
             if (url) {
               editor.chain().focus().setLink({ href: url }).run();
             }
           }}
-          title="Link"
+          title={t.editor.link}
         >
           <LinkIcon />
         </ToolbarBtn>
         <ToolbarBtn
           active={editor.isActive("bulletList")}
           onClick={() => editor.chain().focus().toggleBulletList().run()}
-          title="Bullet List"
+          title={t.editor.bulletList}
         >
           <ListIcon />
         </ToolbarBtn>
         <ToolbarBtn
           active={editor.isActive("orderedList")}
           onClick={() => editor.chain().focus().toggleOrderedList().run()}
-          title="Ordered List"
+          title={t.editor.orderedList}
         >
           <OrderedListIcon />
         </ToolbarBtn>
         <ToolbarBtn
           active={editor.isActive("blockquote")}
           onClick={() => editor.chain().focus().toggleBlockquote().run()}
-          title="Blockquote"
+          title={t.editor.blockquote}
         >
           <QuoteIcon />
         </ToolbarBtn>
@@ -222,7 +224,7 @@ export function RichTextEditor({
           active={false}
           onClick={handleImageUpload}
           disabled={imageUploading}
-          title={imageUploading ? "Uploading..." : "Image"}
+          title={imageUploading ? t.editor.uploading : t.editor.image}
         >
           {imageUploading ? (
             <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-dark-text/20 border-t-dark-text/60" />
@@ -236,7 +238,7 @@ export function RichTextEditor({
             active={false}
             onClick={() => editor.chain().focus().undo().run()}
             disabled={!editor.can().undo()}
-            title="Undo"
+            title={t.editor.undo}
           >
             <UndoIcon />
           </ToolbarBtn>
@@ -244,7 +246,7 @@ export function RichTextEditor({
             active={false}
             onClick={() => editor.chain().focus().redo().run()}
             disabled={!editor.can().redo()}
-            title="Redo"
+            title={t.editor.redo}
           >
             <RedoIcon />
           </ToolbarBtn>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useI18n, useLocaleRouter } from "@/lib/i18n/I18nProvider";
+import { fmt } from "@/lib/i18n/config";
 
 interface SearchFormProps {
   initialQuery: string;
@@ -9,7 +10,8 @@ interface SearchFormProps {
 }
 
 export function SearchForm({ initialQuery, resultCount }: SearchFormProps) {
-  const router = useRouter();
+  const router = useLocaleRouter();
+  const { t } = useI18n();
   const [query, setQuery] = useState(initialQuery);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -27,7 +29,8 @@ export function SearchForm({ initialQuery, resultCount }: SearchFormProps) {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search threads and replies..."
+          placeholder={t.search.placeholder}
+          aria-label={t.search.placeholder}
           className="w-full rounded-lg border border-light-stone bg-white py-3 pl-12 pr-4 text-dark-text placeholder-dark-text/40 focus:border-terracotta/30 focus:outline-none focus:ring-2 focus:ring-terracotta/20"
           autoFocus
         />
@@ -35,8 +38,11 @@ export function SearchForm({ initialQuery, resultCount }: SearchFormProps) {
       {initialQuery && (
         <p className="mt-3 text-base text-dark-text/50">
           {resultCount === 0
-            ? `No results found for "${initialQuery}"`
-            : `${resultCount} result${resultCount !== 1 ? "s" : ""} for "${initialQuery}"`}
+            ? fmt(t.search.noResultsFor, { query: initialQuery })
+            : fmt(resultCount === 1 ? t.search.resultOne : t.search.resultOther, {
+                count: resultCount,
+                query: initialQuery,
+              })}
         </p>
       )}
     </form>

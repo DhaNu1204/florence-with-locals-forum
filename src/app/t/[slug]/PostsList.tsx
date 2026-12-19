@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useI18n, useLocaleRouter } from "@/lib/i18n/I18nProvider";
+import { fmt } from "@/lib/i18n/config";
 import dynamic from "next/dynamic";
 import { PostItem } from "@/components/forum/PostItem";
 import { getThreadReplies, type ReplyListItem } from "@/app/actions/post-actions";
@@ -10,13 +11,18 @@ const ReplyForm = dynamic(
   () => import("@/components/forum/ReplyForm").then((mod) => mod.ReplyForm),
   {
     ssr: false,
-    loading: () => (
-      <div className="rounded-lg border border-light-stone p-6 mt-6">
-        <p className="text-dark-text/50 text-sm">Loading editor...</p>
-      </div>
-    ),
+    loading: () => <ReplyFormLoading />,
   }
 );
+
+function ReplyFormLoading() {
+  const { t } = useI18n();
+  return (
+    <div className="rounded-lg border border-light-stone p-6 mt-6">
+      <p className="text-dark-text/50 text-sm">{t.posts.loadingEditor}</p>
+    </div>
+  );
+}
 
 interface PostsListProps {
   threadId: string;
@@ -41,7 +47,8 @@ export function PostsList({
   currentUsername,
   currentAvatarUrl,
 }: PostsListProps) {
-  const router = useRouter();
+  const router = useLocaleRouter();
+  const { t } = useI18n();
   const [posts, setPosts] = useState(initialPosts);
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [page, setPage] = useState(1);
@@ -65,7 +72,9 @@ export function PostsList({
       {posts.length > 0 && (
         <>
           <h2 className="mb-4 font-heading text-xl font-semibold text-tuscan-brown">
-            {totalReplyCount} {totalReplyCount === 1 ? "Reply" : "Replies"}
+            {fmt(totalReplyCount === 1 ? t.posts.replyOne : t.posts.replyOther, {
+              count: totalReplyCount,
+            })}
           </h2>
 
           <div className="space-y-4">
@@ -101,10 +110,10 @@ export function PostsList({
                 {isPending ? (
                   <span className="flex items-center gap-2">
                     <LoadingSpinner />
-                    Loading…
+                    {t.posts.loadingMore}
                   </span>
                 ) : (
-                  "Load More Replies"
+                  t.posts.loadMore
                 )}
               </button>
             </div>

@@ -7,6 +7,9 @@ import { CookieConsent } from "@/components/layout/CookieConsent";
 import { GoogleAnalytics } from "@/components/layout/GoogleAnalytics";
 import SentryUserProvider from "@/components/SentryUserProvider";
 import { createClient } from "@/lib/supabase/server";
+import { getI18n } from "@/lib/i18n/server";
+import { I18nProvider } from "@/lib/i18n/I18nProvider";
+import { localeTags, ogLocales } from "@/lib/i18n/config";
 import "./globals.css";
 
 const inter = Inter({
@@ -21,34 +24,36 @@ const playfair = Playfair_Display({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "Florence With Locals Forum",
-    template: "%s | Florence With Locals Forum",
-  },
-  description:
-    "Join the Florence With Locals community. Share travel tips, ask questions, and connect with fellow travelers and local experts about Florence, Italy.",
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "https://forum.florencewithlocals.com"
-  ),
-  icons: {
-    icon: [
-      { url: "/favicon.ico", sizes: "48x48" },
-      { url: "/icon.svg", type: "image/svg+xml" },
-    ],
-    apple: "/apple-touch-icon.png",
-  },
-  manifest: "/manifest.webmanifest",
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    siteName: "Florence With Locals Forum",
-    images: ["/api/og"],
-  },
-  twitter: {
-    card: "summary_large_image",
-  },
-};
+export function generateMetadata(): Metadata {
+  const { locale, t } = getI18n();
+  return {
+    title: {
+      default: t.meta.siteName,
+      template: `%s | ${t.meta.siteName}`,
+    },
+    description: t.meta.siteDescription,
+    metadataBase: new URL(
+      process.env.NEXT_PUBLIC_SITE_URL || "https://forum.florencewithlocals.com"
+    ),
+    icons: {
+      icon: [
+        { url: "/favicon.ico", sizes: "48x48" },
+        { url: "/icon.svg", type: "image/svg+xml" },
+      ],
+      apple: "/apple-touch-icon.png",
+    },
+    manifest: "/manifest.webmanifest",
+    openGraph: {
+      type: "website",
+      locale: ogLocales[locale],
+      siteName: t.meta.siteName,
+      images: ["/api/og"],
+    },
+    twitter: {
+      card: "summary_large_image",
+    },
+  };
+}
 
 async function getCategories() {
   try {
@@ -71,10 +76,12 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const categories = await getCategories();
+  const { locale, t } = getI18n();
 
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable} overflow-x-hidden`}>
+    <html lang={localeTags[locale]} className={`${inter.variable} ${playfair.variable} overflow-x-hidden`}>
       <body className="font-body text-dark-text bg-warm-cream antialiased overflow-x-hidden max-w-[100vw]">
+        <I18nProvider locale={locale} messages={t}>
         <AuthProvider>
           <SentryUserProvider />
           <div className="flex min-h-screen flex-col w-full max-w-full">
@@ -85,6 +92,7 @@ export default async function RootLayout({
             <GoogleAnalytics />
           </div>
         </AuthProvider>
+        </I18nProvider>
       </body>
     </html>
   );

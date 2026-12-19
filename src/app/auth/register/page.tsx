@@ -1,13 +1,18 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/LocaleLink";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card, CardBody } from "@/components/ui/Card";
+import { useI18n } from "@/lib/i18n/I18nProvider";
+import { fmt, localizePath } from "@/lib/i18n/config";
 
 export default function RegisterPage() {
+  const { locale, t } = useI18n();
+  const callbackUrl = () =>
+    `${window.location.origin}/auth/callback?redirectTo=${encodeURIComponent(localizePath("/", locale))}`;
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -39,19 +44,19 @@ export default function RegisterPage() {
     setError("");
 
     if (!fullName.trim()) {
-      setError("Please enter your full name.");
+      setError(t.auth.enterFullName);
       return;
     }
     if (!email.trim()) {
-      setError("Please enter your email address.");
+      setError(t.auth.enterEmail);
       return;
     }
     if (!passwordValid) {
-      setError("Please meet all password requirements.");
+      setError(t.auth.meetRequirements);
       return;
     }
     if (password !== confirmPassword) {
-      setError("Passwords do not match.");
+      setError(t.auth.passwordsDontMatchFull);
       return;
     }
 
@@ -63,7 +68,7 @@ export default function RegisterPage() {
         data: {
           full_name: fullName.trim(),
         },
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        emailRedirectTo: callbackUrl(),
       },
     });
 
@@ -73,20 +78,16 @@ export default function RegisterPage() {
 
       const msg = authError.message;
       if (msg.includes("User already registered")) {
-        setError(
-          "An account with this email already exists. Try logging in instead."
-        );
+        setError(t.auth.alreadyRegistered);
       } else if (msg.includes("Password should be at least")) {
-        setError("Password must be at least 8 characters long.");
+        setError(t.auth.passwordTooShort);
       } else if (msg.includes("Unable to validate email")) {
-        setError("Please enter a valid email address.");
+        setError(t.auth.invalidEmail);
       } else if (msg.includes("rate limit") || msg.includes("too many")) {
-        setError(
-          "Too many signup attempts. Please wait a few minutes and try again."
-        );
+        setError(t.auth.tooManyAttempts);
       } else {
         // Show the actual Supabase error for debugging
-        setError(`Registration failed: ${msg}`);
+        setError(fmt(t.auth.registrationFailed, { message: msg }));
       }
       setIsLoading(false);
       return;
@@ -101,7 +102,7 @@ export default function RegisterPage() {
     const { error: authError } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
+        redirectTo: callbackUrl(),
       },
     });
 
@@ -120,18 +121,16 @@ export default function RegisterPage() {
             </svg>
           </div>
           <h1 className="font-heading text-2xl font-bold text-tuscan-brown">
-            Check Your Email
+            {t.auth.checkEmail}
           </h1>
           <p className="mt-3 text-base text-dark-text/60">
-            We&apos;ve sent a confirmation link to{" "}
-            <strong className="text-dark-text">{email}</strong>.
-            Click the link to activate your account and join the community.
+            {fmt(t.auth.confirmationSent, { email })}
           </p>
           <Link
             href="/auth/login"
             className="mt-6 inline-block text-base font-medium text-terracotta transition-colors hover:text-terracotta/80"
           >
-            Back to Log In
+            {t.auth.backToLogin}
           </Link>
         </div>
       </div>
@@ -143,10 +142,10 @@ export default function RegisterPage() {
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
           <h1 className="font-heading text-3xl font-bold text-tuscan-brown">
-            Join the Community
+            {t.auth.joinTitle}
           </h1>
           <p className="mt-2 text-base text-dark-text/60">
-            Create your Florence With Locals forum account
+            {t.auth.joinSubtitle}
           </p>
         </div>
 
@@ -159,24 +158,24 @@ export default function RegisterPage() {
             )}
 
             <Input
-              label="Full Name"
+              label={t.auth.fullName}
               type="text"
-              placeholder="Maria Rossi"
+              placeholder={t.auth.fullNamePlaceholder}
               value={fullName}
               onChange={(e) => setFullName((e.target as HTMLInputElement).value)}
             />
 
             <Input
-              label="Email"
+              label={t.auth.email}
               type="email"
-              placeholder="you@example.com"
+              placeholder={t.auth.emailPlaceholder}
               value={email}
               onChange={(e) => setEmail((e.target as HTMLInputElement).value)}
             />
 
             {usernamePreview && (
               <p className="text-sm text-dark-text/50">
-                Your profile:{" "}
+                {t.auth.yourProfile}{" "}
                 <span className="font-medium text-tuscan-brown">
                   forum.florencewithlocals.com/u/{usernamePreview}
                 </span>
@@ -185,9 +184,9 @@ export default function RegisterPage() {
 
             <div>
               <Input
-                label="Password"
+                label={t.auth.password}
                 type="password"
-                placeholder="Create a password"
+                placeholder={t.auth.createPassword}
                 value={password}
                 onChange={(e) => setPassword((e.target as HTMLInputElement).value)}
               />
@@ -195,31 +194,31 @@ export default function RegisterPage() {
                 <div className="mt-2 space-y-1">
                   <PasswordCheck
                     passed={passwordChecks.length}
-                    label="At least 8 characters"
+                    label={t.auth.pwLength}
                   />
                   <PasswordCheck
                     passed={passwordChecks.uppercase}
-                    label="One uppercase letter"
+                    label={t.auth.pwUppercase}
                   />
                   <PasswordCheck
                     passed={passwordChecks.number}
-                    label="One number"
+                    label={t.auth.pwNumber}
                   />
                 </div>
               )}
             </div>
 
             <Input
-              label="Confirm Password"
+              label={t.auth.confirmPassword}
               type="password"
-              placeholder="Confirm your password"
+              placeholder={t.auth.confirmPasswordPlaceholder}
               value={confirmPassword}
               onChange={(e) =>
                 setConfirmPassword((e.target as HTMLInputElement).value)
               }
               error={
                 confirmPassword && password !== confirmPassword
-                  ? "Passwords do not match"
+                  ? t.auth.passwordsDontMatch
                   : undefined
               }
             />
@@ -229,7 +228,7 @@ export default function RegisterPage() {
               isLoading={isLoading}
               onClick={handleRegister}
             >
-              Create Account
+              {t.auth.createAccount}
             </Button>
 
             <div className="relative my-2">
@@ -238,7 +237,7 @@ export default function RegisterPage() {
               </div>
               <div className="relative flex justify-center">
                 <span className="bg-white px-3 text-sm text-dark-text/40">
-                  or
+                  {t.auth.or}
                 </span>
               </div>
             </div>
@@ -249,18 +248,18 @@ export default function RegisterPage() {
               onClick={handleGoogleSignUp}
             >
               <GoogleIcon />
-              Continue with Google
+              {t.auth.continueWithGoogle}
             </Button>
           </CardBody>
         </Card>
 
         <p className="mt-6 text-center text-base text-dark-text/60">
-          Already have an account?{" "}
+          {t.auth.haveAccount}{" "}
           <Link
             href="/auth/login"
             className="font-medium text-terracotta transition-colors hover:text-terracotta/80"
           >
-            Log In
+            {t.auth.logIn}
           </Link>
         </p>
       </div>

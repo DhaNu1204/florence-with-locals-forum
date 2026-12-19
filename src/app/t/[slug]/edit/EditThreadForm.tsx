@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { useI18n, useLocaleRouter } from "@/lib/i18n/I18nProvider";
+import Link from "@/components/ui/LocaleLink";
 import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -12,13 +12,18 @@ const RichTextEditor = dynamic(
   () => import("@/components/editor/RichTextEditor").then((mod) => mod.RichTextEditor),
   {
     ssr: false,
-    loading: () => (
-      <div className="rounded-lg border border-light-stone p-4 min-h-[200px] flex items-center justify-center">
-        <p className="text-dark-text/40 text-sm">Loading editor...</p>
-      </div>
-    ),
+    loading: () => <EditorLoading />,
   }
 );
+
+function EditorLoading() {
+  const { t } = useI18n();
+  return (
+    <div className="rounded-lg border border-light-stone p-4 min-h-[200px] flex items-center justify-center">
+      <p className="text-dark-text/40 text-sm">{t.posts.loadingEditor}</p>
+    </div>
+  );
+}
 
 interface EditThreadFormProps {
   threadId: string;
@@ -33,7 +38,8 @@ export function EditThreadForm({
   initialTitle,
   initialContent,
 }: EditThreadFormProps) {
-  const router = useRouter();
+  const router = useLocaleRouter();
+  const { t } = useI18n();
   const [title, setTitle] = useState(initialTitle);
   const [content, setContent] = useState(initialContent);
   const [error, setError] = useState("");
@@ -45,17 +51,17 @@ export function EditThreadForm({
 
     const trimmedTitle = title.trim();
     if (!trimmedTitle) {
-      setError("Please enter a title for your thread.");
+      setError(t.threadForm.titleRequired);
       return;
     }
     if (trimmedTitle.length > 200) {
-      setError("Title must be 200 characters or less.");
+      setError(t.threadForm.titleTooLong);
       return;
     }
 
     const trimmedContent = content.trim();
     if (!trimmedContent || trimmedContent === "<p></p>") {
-      setError("Please write some content for your thread.");
+      setError(t.threadForm.contentRequired);
       return;
     }
 
@@ -76,18 +82,18 @@ export function EditThreadForm({
     <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 lg:px-8">
       <nav className="mb-4 text-sm text-dark-text/50">
         <Link href="/" className="hover:text-terracotta transition-colors">
-          Home
+          {t.nav.home}
         </Link>
         <span className="mx-2">/</span>
         <Link href={`/t/${threadSlug}`} className="hover:text-terracotta transition-colors">
-          Thread
+          {t.threadForm.thread}
         </Link>
         <span className="mx-2">/</span>
-        <span className="text-dark-text/70">Edit</span>
+        <span className="text-dark-text/70">{t.common.edit}</span>
       </nav>
 
       <h1 className="mb-6 font-heading text-2xl font-bold text-tuscan-brown sm:text-3xl">
-        Edit Thread
+        {t.threadForm.editThread}
       </h1>
 
       <form onSubmit={handleSubmit}>
@@ -97,17 +103,17 @@ export function EditThreadForm({
           )}
 
           <Input
-            label="Title"
+            label={t.threadForm.title}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="What's your discussion about?"
+            placeholder={t.threadForm.titlePlaceholder}
             maxLength={200}
           />
 
           <div className="text-right text-sm text-dark-text/40">{title.length}/200</div>
 
           <div>
-            <label className="mb-1.5 block text-base font-medium text-dark-text">Content</label>
+            <label className="mb-1.5 block text-base font-medium text-dark-text">{t.threadForm.content}</label>
             <RichTextEditor content={content} onChange={setContent} />
           </div>
 
@@ -116,10 +122,10 @@ export function EditThreadForm({
               href={`/t/${threadSlug}`}
               className="text-base text-dark-text/50 transition-colors hover:text-dark-text"
             >
-              Cancel
+              {t.common.cancel}
             </Link>
             <Button type="submit" isLoading={isSubmitting}>
-              Save Changes
+              {t.threadForm.saveChanges}
             </Button>
           </div>
         </div>

@@ -2,11 +2,16 @@ import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { EditThreadForm } from "./EditThreadForm";
+import { getI18n, getLocale } from "@/lib/i18n/server";
+import { localizePath } from "@/lib/i18n/config";
 
-export const metadata: Metadata = {
-  title: "Edit Thread",
-  robots: { index: false, follow: false },
-};
+export function generateMetadata(): Metadata {
+  const { t } = getI18n();
+  return {
+    title: t.threadForm.editThread,
+    robots: { index: false, follow: false },
+  };
+}
 
 interface EditThreadPageProps {
   params: { slug: string };
@@ -28,7 +33,11 @@ export default async function EditThreadPage({ params }: EditThreadPageProps) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect(`/auth/login?redirectTo=/t/${thread.slug}/edit`);
+    redirect(
+      `${localizePath("/auth/login", getLocale())}?redirectTo=${encodeURIComponent(
+        localizePath(`/t/${thread.slug}/edit`, getLocale())
+      )}`
+    );
   }
 
   const { data: profile } = await supabase
@@ -41,7 +50,7 @@ export default async function EditThreadPage({ params }: EditThreadPageProps) {
   const isMod = profile?.role === "admin" || profile?.role === "moderator";
 
   if (!isAuthor && !isMod) {
-    redirect(`/t/${thread.slug}`);
+    redirect(localizePath(`/t/${thread.slug}`, getLocale()));
   }
 
   return (

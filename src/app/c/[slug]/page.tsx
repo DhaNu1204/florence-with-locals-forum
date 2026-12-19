@@ -1,11 +1,14 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/ui/LocaleLink";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { ThreadList } from "@/components/forum/ThreadList";
 import { Button } from "@/components/ui/Button";
 import { SocialSidebar } from "@/components/layout/SocialSidebar";
 import type { ThreadListItem } from "@/app/actions/thread-actions";
+import { getI18n, localizedAlternates } from "@/lib/i18n/server";
+import { fmt } from "@/lib/i18n/config";
+import { categoryName, categoryDescription } from "@/lib/i18n/categories";
 
 interface PageProps {
   params: { slug: string };
@@ -18,21 +21,24 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const supabase = createClient();
+  const { t } = getI18n();
   const { data: category } = await supabase
     .from("categories")
-    .select("name, description")
+    .select("name, slug, description")
     .eq("slug", params.slug)
     .eq("is_active", true)
     .single();
 
-  if (!category) return { title: "Category Not Found" };
+  if (!category) return { title: t.category.notFound };
 
+  const name = categoryName(category, t);
   return {
-    title: category.name,
-    description: category.description || `Browse discussions in ${category.name}`,
-    alternates: { canonical: `/c/${params.slug}` },
+    title: name,
+    description:
+      categoryDescription(category, t) || fmt(t.category.browseDescription, { name }),
+    alternates: localizedAlternates(`/c/${params.slug}`),
     openGraph: {
-      images: [`/api/og?${new URLSearchParams({ title: category.name }).toString()}`],
+      images: [`/api/og?${new URLSearchParams({ title: name }).toString()}`],
     },
   };
 }
@@ -68,6 +74,9 @@ export default async function CategoryPage({ params }: PageProps) {
     .single();
 
   if (!category) notFound();
+  const { t } = getI18n();
+  const name = categoryName(category, t);
+  const description = categoryDescription(category, t);
 
   const { data: user } = await supabase.auth.getUser();
   const isLoggedIn = !!user.user;
@@ -114,10 +123,10 @@ export default async function CategoryPage({ params }: PageProps) {
       {/* Breadcrumbs */}
       <nav className="mb-4 text-sm text-dark-text/50">
         <Link href="/" className="hover:text-terracotta transition-colors">
-          Home
+          {t.nav.home}
         </Link>
         <span className="mx-2">/</span>
-        <span className="text-dark-text/70">{category.name}</span>
+        <span className="text-dark-text/70">{name}</span>
       </nav>
 
       {/* Category header */}
@@ -126,22 +135,25 @@ export default async function CategoryPage({ params }: PageProps) {
           <span className="text-3xl">{category.icon}</span>
           <div>
             <h1 className="font-heading text-2xl font-bold text-tuscan-brown sm:text-4xl">
-              {category.name}
+              {name}
             </h1>
-            {category.description && (
+            {description && (
               <p className="mt-1 text-base text-dark-text/60 sm:text-lg">
-                {category.description}
+                {description}
               </p>
             )}
             <p className="mt-1 text-sm text-dark-text/40">
-              {category.thread_count} {category.thread_count === 1 ? "thread" : "threads"}
+              {fmt(
+                category.thread_count === 1 ? t.category.threadOne : t.category.threadOther,
+                { count: category.thread_count }
+              )}
             </p>
           </div>
         </div>
 
         {isLoggedIn && (
           <Link href={`/c/${category.slug}/new`} className="w-full sm:w-auto">
-            <Button fullWidth className="sm:w-auto">New Thread</Button>
+            <Button fullWidth className="sm:w-auto">{t.category.newThread}</Button>
           </Link>
         )}
       </div>
@@ -159,13 +171,13 @@ export default async function CategoryPage({ params }: PageProps) {
             />
           ) : (
             <div className="rounded-lg border border-light-stone bg-white p-12 text-center">
-              <p className="text-lg text-dark-text/50">No discussions yet.</p>
+              <p className="text-lg text-dark-text/50">{t.category.noDiscussions}</p>
               <p className="mt-1 text-base text-dark-text/40">
-                Be the first to start one!
+                {t.category.beFirst}
               </p>
               {isLoggedIn && (
                 <Link href={`/c/${category.slug}/new`} className="mt-4 inline-block">
-                  <Button>Start a Discussion</Button>
+                  <Button>{t.category.startDiscussion}</Button>
                 </Link>
               )}
             </div>

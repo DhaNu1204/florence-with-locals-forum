@@ -3,11 +3,15 @@ import { createClient } from "@/lib/supabase/server";
 import { SearchResult } from "@/types";
 import { SearchForm } from "./SearchForm";
 import { SearchResults } from "./SearchResults";
+import { getI18n } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Search",
-  robots: { index: false },
-};
+export function generateMetadata(): Metadata {
+  const { t } = getI18n();
+  return {
+    title: t.search.title,
+    robots: { index: false },
+  };
+}
 
 interface Props {
   searchParams: { q?: string };
@@ -16,6 +20,7 @@ interface Props {
 export default async function SearchPage({ searchParams }: Props) {
   const query = searchParams.q?.trim() || "";
   let results: SearchResult[] = [];
+  const { t } = getI18n();
 
   if (query.length >= 2) {
     const supabase = createClient();
@@ -28,7 +33,7 @@ export default async function SearchPage({ searchParams }: Props) {
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
       <h1 className="font-heading text-3xl font-bold text-dark-text">
-        Search
+        {t.search.title}
       </h1>
 
       <div className="mt-6">

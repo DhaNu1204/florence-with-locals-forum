@@ -1,9 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/LocaleLink";
 import { Avatar } from "@/components/ui/Avatar";
 import { NotificationWithActor } from "@/types";
 import { formatRelativeTime } from "@/lib/utils/formatDate";
+import { useI18n } from "@/lib/i18n/I18nProvider";
+import type { Messages } from "@/lib/i18n/messages";
 
 interface NotificationItemProps {
   notification: NotificationWithActor;
@@ -17,6 +19,7 @@ export function NotificationItem({
   compact,
 }: NotificationItemProps) {
   const href = getNotificationHref(notification);
+  const { locale, t } = useI18n();
 
   const handleClick = () => {
     if (!notification.is_read) {
@@ -63,10 +66,10 @@ export function NotificationItem({
               @{notification.actor.username}
             </span>
           )}{" "}
-          {notification.message || notification.title}
+          {notificationText(notification, t)}
         </p>
         <p className={`mt-0.5 text-dark-text/40 ${compact ? "text-xs" : "text-sm"}`}>
-          {formatRelativeTime(notification.created_at)}
+          {formatRelativeTime(notification.created_at, locale)}
         </p>
       </div>
 
@@ -76,6 +79,23 @@ export function NotificationItem({
       )}
     </Link>
   );
+}
+
+/**
+ * Notification text is stored in English in the database, so known types
+ * are rebuilt from their type in the reader's language.
+ */
+function notificationText(n: NotificationWithActor, t: Messages): string {
+  if (n.actor) {
+    if (n.type === "reply") return t.notifications.replied;
+    if (n.type === "mention") return t.notifications.mentioned;
+    if (n.type === "like") {
+      return n.reference_type === "post"
+        ? t.notifications.likedPost
+        : t.notifications.likedThread;
+    }
+  }
+  return n.message || n.title || "";
 }
 
 function getNotificationHref(notification: NotificationWithActor): string {

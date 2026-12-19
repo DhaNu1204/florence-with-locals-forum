@@ -1,8 +1,26 @@
 import { MetadataRoute } from "next";
 import { createClient } from "@/lib/supabase/server";
+import { localizePath, locales } from "@/lib/i18n/config";
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://forum.florencewithlocals.com";
+
+/** Pages whose interface exists in every language get /es and /it entries. */
+function localizedEntries(
+  path: string,
+  entry: Omit<MetadataRoute.Sitemap[number], "url" | "alternates">
+): MetadataRoute.Sitemap {
+  const languages: Record<string, string> = {};
+  for (const l of locales) {
+    const p = localizePath(path, l);
+    languages[l] = p === "/" ? SITE_URL : `${SITE_URL}${p}`;
+  }
+  return locales.map((l) => ({
+    ...entry,
+    url: languages[l],
+    alternates: { languages },
+  }));
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = createClient();
@@ -24,18 +42,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const threads = threadsRes.data ?? [];
 
   const entries: MetadataRoute.Sitemap = [
-    {
-      url: SITE_URL,
+    ...localizedEntries("/", {
       lastModified: new Date(),
       changeFrequency: "daily",
       priority: 1.0,
-    },
-    {
-      url: `${SITE_URL}/gallery`,
+    }),
+    ...localizedEntries("/gallery", {
       lastModified: new Date(),
       changeFrequency: "daily",
       priority: 0.7,
-    },
+    }),
+    ...localizedEntries("/guidelines", {
+      lastModified: new Date("2026-02-01"),
+      changeFrequency: "yearly",
+      priority: 0.3,
+    }),
     {
       url: `${SITE_URL}/privacy`,
       lastModified: new Date("2026-01-01"),
@@ -51,12 +72,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   for (const cat of categories) {
-    entries.push({
-      url: `${SITE_URL}/c/${cat.slug}`,
-      lastModified: new Date(cat.created_at),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    });
+    entries.push(
+      ...localizedEntries(`/c/${cat.slug}`, {
+        lastModified: new Date(cat.created_at),
+        changeFrequency: "weekly",
+        priority: 0.8,
+      })
+    );
   }
 
   for (const thread of threads) {

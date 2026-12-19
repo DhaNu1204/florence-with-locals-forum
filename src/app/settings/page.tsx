@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useI18n, useLocaleRouter } from "@/lib/i18n/I18nProvider";
+import { localizePath } from "@/lib/i18n/config";
 import { useAuth } from "@/lib/supabase/auth-context";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
@@ -17,7 +18,8 @@ import {
 
 export default function SettingsPage() {
   const { user, profile, isLoading, refreshProfile, signOut } = useAuth();
-  const router = useRouter();
+  const router = useLocaleRouter();
+  const { locale, t } = useI18n();
 
   // Profile form state
   const [username, setUsername] = useState("");
@@ -88,7 +90,7 @@ export default function SettingsPage() {
     return (
       <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-terracotta border-t-transparent" />
-        <p className="text-base text-dark-text/60">Setting up your profile...</p>
+        <p className="text-base text-dark-text/60">{t.settings.settingUp}</p>
         <Button
           variant="secondary"
           className="mt-2"
@@ -96,7 +98,7 @@ export default function SettingsPage() {
             await refreshProfile();
           }}
         >
-          Retry
+          {t.settings.retry}
         </Button>
       </div>
     );
@@ -119,11 +121,11 @@ export default function SettingsPage() {
       if (result.error) {
         setProfileMessage({ type: "error", text: result.error });
       } else {
-        setProfileMessage({ type: "success", text: "Profile updated successfully!" });
+        setProfileMessage({ type: "success", text: t.settings.profileUpdated });
         await refreshProfile();
       }
     } catch {
-      setProfileMessage({ type: "error", text: "Failed to save profile. Please try again." });
+      setProfileMessage({ type: "error", text: t.settings.profileSaveFailed });
     }
     setProfileSaving(false);
   };
@@ -142,7 +144,7 @@ export default function SettingsPage() {
     if (result.error) {
       setAvatarMessage({ type: "error", text: result.error });
     } else {
-      setAvatarMessage({ type: "success", text: "Avatar updated!" });
+      setAvatarMessage({ type: "success", text: t.settings.avatarUpdated });
       await refreshProfile();
     }
     setAvatarUploading(false);
@@ -168,7 +170,7 @@ export default function SettingsPage() {
   const handlePasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (newPassword !== confirmPassword) {
-      setPasswordMessage({ type: "error", text: "Passwords don't match." });
+      setPasswordMessage({ type: "error", text: t.settings.passwordsDontMatch });
       return;
     }
     setPasswordSaving(true);
@@ -178,7 +180,7 @@ export default function SettingsPage() {
     if (result.error) {
       setPasswordMessage({ type: "error", text: result.error });
     } else {
-      setPasswordMessage({ type: "success", text: "Password changed!" });
+      setPasswordMessage({ type: "success", text: t.settings.passwordChanged });
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
@@ -214,18 +216,18 @@ export default function SettingsPage() {
     } catch {
       // Ensure we still navigate even if signOut partially fails
     }
-    window.location.href = "/";
+    window.location.href = localizePath("/", locale);
   };
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
       <h1 className="font-heading text-2xl font-bold text-dark-text sm:text-3xl">
-        Settings
+        {t.settings.title}
       </h1>
 
       {/* Avatar section */}
       <section className="mt-8 rounded-lg bg-white p-6 shadow-sm ring-1 ring-light-stone">
-        <h2 className="text-xl font-semibold text-dark-text">Profile Photo</h2>
+        <h2 className="text-xl font-semibold text-dark-text">{t.settings.profilePhoto}</h2>
         <div className="mt-4 flex items-center gap-6">
           <Avatar
             src={profile.avatar_url}
@@ -234,7 +236,7 @@ export default function SettingsPage() {
           />
           <div>
             <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-light-stone px-4 py-2.5 text-base font-medium text-dark-text/70 transition-colors hover:bg-light-stone">
-              {avatarUploading ? "Uploading..." : "Change Photo"}
+              {avatarUploading ? t.settings.uploading : t.settings.changePhoto}
               <input
                 type="file"
                 accept="image/*"
@@ -244,7 +246,7 @@ export default function SettingsPage() {
               />
             </label>
             <p className="mt-2 text-sm text-dark-text/40">
-              JPG, PNG or GIF. Max 2MB.
+              {t.settings.photoHint}
             </p>
             {avatarMessage && (
               <p
@@ -263,37 +265,37 @@ export default function SettingsPage() {
 
       {/* Profile form */}
       <section className="mt-6 rounded-lg bg-white p-6 shadow-sm ring-1 ring-light-stone">
-        <h2 className="text-xl font-semibold text-dark-text">Profile Info</h2>
+        <h2 className="text-xl font-semibold text-dark-text">{t.settings.profileInfo}</h2>
         <form onSubmit={handleProfileSubmit} className="mt-4 space-y-4">
           <div>
             <label className="mb-1 block text-base font-medium text-dark-text/70">
-              Username
+              {t.settings.username}
             </label>
             <Input
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="username"
+              placeholder={t.settings.usernamePlaceholder}
               required
             />
           </div>
           <div>
             <label className="mb-1 block text-base font-medium text-dark-text/70">
-              Full Name
+              {t.settings.fullName}
             </label>
             <Input
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              placeholder="Full Name"
+              placeholder={t.settings.fullName}
             />
           </div>
           <div>
             <label className="mb-1 block text-base font-medium text-dark-text/70">
-              Bio
+              {t.settings.bio}
             </label>
             <textarea
               value={bio}
               onChange={(e) => setBio(e.target.value)}
-              placeholder="Tell us about yourself..."
+              placeholder={t.settings.bioPlaceholder}
               rows={3}
               className="w-full rounded-lg border border-light-stone px-3.5 py-2.5 text-base text-dark-text placeholder-dark-text/40 focus:border-terracotta/30 focus:outline-none focus:ring-1 focus:ring-terracotta/20"
             />
@@ -301,17 +303,17 @@ export default function SettingsPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-base font-medium text-dark-text/70">
-                Location
+                {t.settings.location}
               </label>
               <Input
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                placeholder="Florence, Italy"
+                placeholder={t.settings.locationPlaceholder}
               />
             </div>
             <div>
               <label className="mb-1 block text-base font-medium text-dark-text/70">
-                Website
+                {t.settings.website}
               </label>
               <Input
                 value={website}
@@ -334,7 +336,7 @@ export default function SettingsPage() {
           )}
 
           <Button type="submit" isLoading={profileSaving}>
-            Save Changes
+            {t.settings.saveChanges}
           </Button>
         </form>
       </section>
@@ -342,17 +344,17 @@ export default function SettingsPage() {
       {/* Email Notifications */}
       <section className="mt-6 rounded-lg bg-white p-6 shadow-sm ring-1 ring-light-stone">
         <h2 className="text-xl font-semibold text-dark-text">
-          Email Notifications
+          {t.settings.emailNotifications}
         </h2>
         <p className="mt-2 text-base text-dark-text/60">
-          Receive email notifications when someone replies to your threads,
-          mentions you, or likes your content.
+          {t.settings.emailNotificationsText}
         </p>
         <div className="mt-4 flex items-center gap-3">
           <button
             type="button"
             role="switch"
             aria-checked={emailNotifications}
+            aria-label={t.settings.emailNotifications}
             disabled={emailSaving}
             onClick={handleEmailToggle}
             className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:ring-offset-2 disabled:opacity-50 ${
@@ -367,10 +369,10 @@ export default function SettingsPage() {
           </button>
           <span className="text-base text-dark-text/70">
             {emailSaving
-              ? "Saving..."
+              ? t.settings.saving
               : emailNotifications
-                ? "Enabled"
-                : "Disabled"}
+                ? t.settings.enabled
+                : t.settings.disabled}
           </span>
         </div>
       </section>
@@ -378,12 +380,12 @@ export default function SettingsPage() {
       {/* Password */}
       <section className="mt-6 rounded-lg bg-white p-6 shadow-sm ring-1 ring-light-stone">
         <h2 className="text-xl font-semibold text-dark-text">
-          Change Password
+          {t.settings.changePassword}
         </h2>
         <form onSubmit={handlePasswordSubmit} className="mt-4 space-y-4">
           <div>
             <label className="mb-1 block text-base font-medium text-dark-text/70">
-              Current Password
+              {t.settings.currentPassword}
             </label>
             <Input
               type="password"
@@ -394,7 +396,7 @@ export default function SettingsPage() {
           </div>
           <div>
             <label className="mb-1 block text-base font-medium text-dark-text/70">
-              New Password
+              {t.settings.newPassword}
             </label>
             <Input
               type="password"
@@ -406,7 +408,7 @@ export default function SettingsPage() {
           </div>
           <div>
             <label className="mb-1 block text-base font-medium text-dark-text/70">
-              Confirm New Password
+              {t.settings.confirmNewPassword}
             </label>
             <Input
               type="password"
@@ -430,17 +432,16 @@ export default function SettingsPage() {
           )}
 
           <Button type="submit" isLoading={passwordSaving}>
-            Update Password
+            {t.settings.updatePassword}
           </Button>
         </form>
       </section>
 
       {/* Data Export */}
       <section className="mt-6 rounded-lg bg-white p-6 shadow-sm ring-1 ring-light-stone">
-        <h2 className="text-xl font-semibold text-dark-text">Your Data</h2>
+        <h2 className="text-xl font-semibold text-dark-text">{t.settings.yourData}</h2>
         <p className="mt-2 text-base text-dark-text/60">
-          Download a copy of all your data including profile, threads, replies,
-          and photos.
+          {t.settings.yourDataText}
         </p>
         <Button
           variant="secondary"
@@ -448,30 +449,29 @@ export default function SettingsPage() {
           onClick={handleExport}
           isLoading={exporting}
         >
-          Export Data (JSON)
+          {t.settings.exportData}
         </Button>
       </section>
 
       {/* Danger zone */}
       <section className="mt-6 rounded-lg border-2 border-red-200 bg-white p-6">
-        <h2 className="text-xl font-semibold text-red-700">Danger Zone</h2>
+        <h2 className="text-xl font-semibold text-red-700">{t.settings.dangerZone}</h2>
         <p className="mt-2 text-base text-dark-text/60">
-          Permanently delete your account and all associated data. This action
-          cannot be undone.
+          {t.settings.dangerText}
         </p>
         <Button
           variant="danger"
           className="mt-4"
           onClick={() => setShowDeleteModal(true)}
         >
-          Delete Account
+          {t.settings.deleteAccount}
         </Button>
       </section>
 
       {/* Delete confirmation modal */}
       <Modal
         isOpen={showDeleteModal}
-        title="Delete Account"
+        title={t.settings.deleteAccount}
         onClose={() => {
           setShowDeleteModal(false);
           setDeleteConfirm("");
@@ -479,11 +479,12 @@ export default function SettingsPage() {
       >
           <div className="space-y-4">
             <p className="text-base text-dark-text/70">
-              This will permanently delete your account and anonymize all your
-              content. This action <strong>cannot be undone</strong>.
+              {t.settings.deleteModalText}
             </p>
             <p className="text-base text-dark-text/70">
-              Type <strong>{profile.username}</strong> to confirm:
+              {t.settings.typeToConfirm.split("{username}")[0]}
+              <strong>{profile.username}</strong>
+              {t.settings.typeToConfirm.split("{username}")[1]}
             </p>
             <Input
               value={deleteConfirm}
@@ -498,7 +499,7 @@ export default function SettingsPage() {
                   setDeleteConfirm("");
                 }}
               >
-                Cancel
+                {t.common.cancel}
               </Button>
               <Button
                 variant="danger"
@@ -506,7 +507,7 @@ export default function SettingsPage() {
                 isLoading={deleting}
                 disabled={deleteConfirm !== profile.username}
               >
-                Delete My Account
+                {t.settings.deleteMyAccount}
               </Button>
             </div>
           </div>

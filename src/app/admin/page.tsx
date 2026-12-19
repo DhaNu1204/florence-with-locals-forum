@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/LocaleLink";
 import { getAdminStats, getRecentActivity, getStorageUsage } from "@/app/actions/admin-actions";
 import { formatRelativeTime } from "@/lib/utils/formatDate";
 

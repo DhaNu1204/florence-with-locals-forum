@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { useI18n, useLocaleRouter } from "@/lib/i18n/I18nProvider";
+import type { Messages } from "@/lib/i18n/messages";
 import { useAuth } from "@/lib/supabase/auth-context";
 import { Button } from "@/components/ui/Button";
 import { NotificationItem } from "@/components/notifications/NotificationItem";
@@ -13,26 +14,31 @@ import {
 import { NotificationWithActor, NotificationGroup } from "@/types";
 
 function groupNotifications(
-  notifications: NotificationWithActor[]
+  notifications: NotificationWithActor[],
+  t: Messages
 ): NotificationGroup[] {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const yesterday = new Date(today.getTime() - 86400000);
   const weekAgo = new Date(today.getTime() - 7 * 86400000);
 
+  const todayLabel = t.notifications.today;
+  const yesterdayLabel = t.notifications.yesterday;
+  const weekLabel = t.notifications.thisWeek;
+  const earlierLabel = t.notifications.earlier;
   const groups: Record<string, NotificationWithActor[]> = {
-    Today: [],
-    Yesterday: [],
-    "This Week": [],
-    Earlier: [],
+    [todayLabel]: [],
+    [yesterdayLabel]: [],
+    [weekLabel]: [],
+    [earlierLabel]: [],
   };
 
   for (const n of notifications) {
     const date = new Date(n.created_at);
-    if (date >= today) groups["Today"].push(n);
-    else if (date >= yesterday) groups["Yesterday"].push(n);
-    else if (date >= weekAgo) groups["This Week"].push(n);
-    else groups["Earlier"].push(n);
+    if (date >= today) groups[todayLabel].push(n);
+    else if (date >= yesterday) groups[yesterdayLabel].push(n);
+    else if (date >= weekAgo) groups[weekLabel].push(n);
+    else groups[earlierLabel].push(n);
   }
 
   return Object.entries(groups)
@@ -42,7 +48,8 @@ function groupNotifications(
 
 export default function NotificationsPage() {
   const { user, isLoading } = useAuth();
-  const router = useRouter();
+  const router = useLocaleRouter();
+  const { t } = useI18n();
   const [notifications, setNotifications] = useState<NotificationWithActor[]>(
     []
   );
@@ -105,17 +112,17 @@ export default function NotificationsPage() {
   }
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
-  const groups = groupNotifications(notifications);
+  const groups = groupNotifications(notifications, t);
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
       <div className="flex items-center justify-between">
         <h1 className="font-heading text-2xl font-bold text-dark-text sm:text-3xl">
-          Notifications
+          {t.notifications.title}
         </h1>
         {unreadCount > 0 && (
           <Button variant="ghost" size="sm" onClick={handleMarkAllRead}>
-            Mark all as read
+            {t.notifications.markAllRead}
           </Button>
         )}
       </div>
@@ -124,8 +131,7 @@ export default function NotificationsPage() {
         <div className="mt-12 text-center">
           <BellOffIcon className="mx-auto mb-3 h-12 w-12 text-dark-text/20" />
           <p className="text-base text-dark-text/50">
-            No notifications yet. You&apos;ll be notified when someone replies
-            to your threads or mentions you.
+            {t.notifications.empty}
           </p>
         </div>
       ) : (
@@ -154,7 +160,7 @@ export default function NotificationsPage() {
                 onClick={handleLoadMore}
                 isLoading={loadingMore}
               >
-                Load More
+                {t.notifications.loadMore}
               </Button>
             </div>
           )}

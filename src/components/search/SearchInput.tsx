@@ -1,15 +1,17 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { useI18n, useLocaleRouter } from "@/lib/i18n/I18nProvider";
+import { fmt } from "@/lib/i18n/config";
+import Link from "@/components/ui/LocaleLink";
 import { useDebounce } from "@/lib/hooks/useDebounce";
 import { getSearchSuggestions } from "@/app/actions/search-actions";
 import { SearchResult } from "@/types";
 import { truncate, stripHtml } from "@/lib/utils/truncate";
 
 export function SearchInput() {
-  const router = useRouter();
+  const router = useLocaleRouter();
+  const { t } = useI18n();
   const [isExpanded, setIsExpanded] = useState(false);
   const [query, setQuery] = useState("");
   const [suggestions, setSuggestions] = useState<SearchResult[]>([]);
@@ -66,7 +68,7 @@ export function SearchInput() {
       <button
         onClick={() => setIsExpanded(true)}
         className="rounded-lg p-2 text-dark-text/50 transition-colors hover:bg-light-stone hover:text-dark-text"
-        aria-label="Search"
+        aria-label={t.nav.search}
       >
         <SearchIcon className="h-5 w-5" />
       </button>
@@ -83,7 +85,8 @@ export function SearchInput() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search the forum..."
+            placeholder={t.search.navPlaceholder}
+            aria-label={t.search.navPlaceholder}
             className="w-48 rounded-lg border border-light-stone bg-light-stone/50 py-2 pl-9 pr-3 text-base text-dark-text placeholder-dark-text/40 transition-all focus:w-64 focus:border-terracotta/30 focus:bg-white focus:outline-none focus:ring-1 focus:ring-terracotta/20"
           />
         </div>
@@ -116,7 +119,7 @@ export function SearchInput() {
               onClick={handleSubmit as () => void}
               className="text-sm font-medium text-terracotta hover:underline"
             >
-              See all results for &ldquo;{query}&rdquo;
+              {fmt(t.search.seeAll, { query })}
             </button>
           </div>
         </div>

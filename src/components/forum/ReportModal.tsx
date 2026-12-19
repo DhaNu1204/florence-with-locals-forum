@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { reportContent } from "@/app/actions/admin-actions";
+import { useI18n } from "@/lib/i18n/I18nProvider";
+import { fmt } from "@/lib/i18n/config";
 
 interface ReportModalProps {
   contentType: "thread" | "post" | "photo" | "profile";
@@ -12,6 +14,7 @@ interface ReportModalProps {
 }
 
 export function ReportModal({ contentType, contentId, trigger }: ReportModalProps) {
+  const { t } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -28,7 +31,7 @@ export function ReportModal({ contentType, contentId, trigger }: ReportModalProp
     if (result.error) {
       setMessage({ type: "error", text: result.error });
     } else {
-      setMessage({ type: "success", text: "Report submitted. Thank you for helping keep our community safe." });
+      setMessage({ type: "success", text: t.report.submitted });
       setReason("");
       setTimeout(() => setIsOpen(false), 2000);
     }
@@ -46,7 +49,7 @@ export function ReportModal({ contentType, contentId, trigger }: ReportModalProp
           onClick={() => setIsOpen(true)}
           className="text-sm text-dark-text/30 transition-colors hover:text-red-500"
         >
-          Report
+          {t.report.report}
         </button>
       )}
 
@@ -57,20 +60,24 @@ export function ReportModal({ contentType, contentId, trigger }: ReportModalProp
           setMessage(null);
           setReason("");
         }}
-        title="Report Content"
+        title={t.report.title}
       >
         <div className="space-y-4">
           <p className="text-base text-dark-text/70">
-            Please describe why you&apos;re reporting this {contentType}. Our
-            moderators will review your report.
+            {fmt(t.report.intro, { type: t.report.types[contentType] })}
           </p>
 
           <div>
             <label className="mb-1 block text-sm font-medium text-dark-text/50">
-              Reason
+              {t.report.reason}
             </label>
             <div className="mb-3 flex flex-wrap gap-2">
-              {["Spam", "Harassment", "Inappropriate content", "Misinformation"].map(
+              {[
+                t.report.presets.spam,
+                t.report.presets.harassment,
+                t.report.presets.inappropriate,
+                t.report.presets.misinformation,
+              ].map(
                 (preset) => (
                   <button
                     key={preset}
@@ -88,7 +95,7 @@ export function ReportModal({ contentType, contentId, trigger }: ReportModalProp
             <textarea
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="Describe the issue in detail (at least 10 characters)..."
+              placeholder={t.report.placeholder}
               rows={3}
               className="w-full rounded-lg border border-light-stone px-3.5 py-2.5 text-base text-dark-text placeholder-dark-text/40 focus:border-terracotta/30 focus:outline-none focus:ring-1 focus:ring-terracotta/20"
             />
@@ -113,7 +120,7 @@ export function ReportModal({ contentType, contentId, trigger }: ReportModalProp
                 setReason("");
               }}
             >
-              Cancel
+              {t.common.cancel}
             </Button>
             <Button
               variant="danger"
@@ -121,7 +128,7 @@ export function ReportModal({ contentType, contentId, trigger }: ReportModalProp
               isLoading={submitting}
               disabled={reason.trim().length < 10}
             >
-              Submit Report
+              {t.report.submit}
             </Button>
           </div>
         </div>

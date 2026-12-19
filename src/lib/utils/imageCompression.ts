@@ -90,12 +90,18 @@ function canvasHasAlpha(canvas: HTMLCanvasElement): boolean {
   return false;
 }
 
-export function validateFileSize(file: File): string | null {
+export function validateFileSize(
+  file: File,
+  messages: { fileTooLarge: string; onlyImages: string } = {
+    fileTooLarge: "This file is too large. Please use a photo under 10MB.",
+    onlyImages: "Only image files are allowed.",
+  }
+): string | null {
   if (file.size > MAX_INPUT_SIZE) {
-    return "This file is too large. Please use a photo under 10MB.";
+    return messages.fileTooLarge;
   }
   if (!file.type.startsWith("image/")) {
-    return "Only image files are allowed.";
+    return messages.onlyImages;
   }
   return null;
 }

@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/LocaleLink";
 import { createClient } from "@/lib/supabase/server";
 import { CategoryCard } from "@/components/forum/CategoryCard";
 import { Avatar } from "@/components/ui/Avatar";
 import { formatRelativeTime } from "@/lib/utils/formatDate";
 import { SocialSidebar } from "@/components/layout/SocialSidebar";
 import { reviewProfiles } from "@/lib/constants/business";
+import { getI18n, localizedAlternates } from "@/lib/i18n/server";
+import { fmt, localizePath } from "@/lib/i18n/config";
+import { categoryName, categoryDescription } from "@/lib/i18n/categories";
+import type { Messages } from "@/lib/i18n/messages";
 import {
   getRecentActivity,
   getPopularThreads,
@@ -98,19 +102,19 @@ async function getData() {
   };
 }
 
-export const metadata: Metadata = {
-  title: {
-    absolute: "Florence Travel Forum – Tips & Advice from Locals | Florence With Locals",
-  },
-  description:
-    "Ask Florence questions and get answers from local guides and fellow travelers: itineraries, museums, food, day trips in Tuscany and honest tour reviews.",
-  alternates: { canonical: "/" },
-};
+export function generateMetadata(): Metadata {
+  const { t } = getI18n();
+  return {
+    title: { absolute: t.home.metaTitle },
+    description: t.home.metaDescription,
+    alternates: localizedAlternates("/"),
+  };
+}
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://forum.florencewithlocals.com";
 
-const homeJsonLd = {
+const buildHomeJsonLd = (siteName: string, homeUrl: string, searchPath: string) => ({
   "@context": "https://schema.org",
   "@graph": [
     {
@@ -128,17 +132,17 @@ const homeJsonLd = {
     {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,
-      name: "Florence With Locals Forum",
-      url: SITE_URL,
+      name: siteName,
+      url: homeUrl,
       publisher: { "@id": "https://www.florencewithlocals.com/#organization" },
       potentialAction: {
         "@type": "SearchAction",
-        target: `${SITE_URL}/search?q={search_term_string}`,
+        target: `${SITE_URL}${searchPath}?q={search_term_string}`,
         "query-input": "required name=search_term_string",
       },
     },
   ],
-};
+});
 
 export default async function HomePage() {
   let data;
@@ -156,6 +160,13 @@ export default async function HomePage() {
   }
 
   const { categories, latestMap, activities, popularThreads, stats } = data;
+  const { locale, t } = getI18n();
+  const homePath = localizePath("/", locale);
+  const homeJsonLd = buildHomeJsonLd(
+    t.meta.siteName,
+    homePath === "/" ? SITE_URL : `${SITE_URL}${homePath}`,
+    localizePath("/search", locale)
+  );
 
   return (
     <>
@@ -167,18 +178,17 @@ export default async function HomePage() {
       <section className="w-full overflow-hidden border-b border-light-stone bg-white">
         <div className="mx-auto max-w-7xl px-4 py-12 text-center sm:px-6 sm:py-16 lg:px-8">
           <h1 className="font-heading text-3xl font-bold text-tuscan-brown sm:text-5xl lg:text-6xl">
-            Welcome to the Florence With Locals Community
+            {t.home.heroTitle}
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-base text-dark-text/60 sm:text-xl">
-            Share your Florence experiences, get travel tips from locals, and
-            connect with fellow travelers.
+            {t.home.heroSubtitle}
           </p>
           <div className="mt-6">
             <Link
               href="/auth/register"
               className="inline-flex items-center rounded-lg bg-terracotta px-6 py-3 text-base font-medium text-white transition-colors hover:bg-terracotta/90 sm:px-8 sm:py-3.5"
             >
-              Join the Community
+              {t.home.joinCommunity}
             </Link>
           </div>
         </div>
@@ -191,7 +201,7 @@ export default async function HomePage() {
           {/* Categories */}
           <div className="flex-1 min-w-0">
             <h2 className="mb-5 font-heading text-2xl font-bold text-tuscan-brown">
-              Forum Categories
+              {t.home.forumCategories}
             </h2>
             <div className="grid grid-cols-1 gap-4 w-full sm:grid-cols-2 sm:gap-5">
               {categories.map((cat) => {
@@ -199,9 +209,9 @@ export default async function HomePage() {
                 return (
                   <CategoryCard
                     key={cat.id}
-                    name={cat.name}
+                    name={categoryName(cat, t)}
                     slug={cat.slug}
-                    description={cat.description}
+                    description={categoryDescription(cat, t)}
                     icon={cat.icon}
                     color={cat.color}
                     threadCount={cat.thread_count}
@@ -225,8 +235,7 @@ export default async function HomePage() {
             {categories.length === 0 && (
               <div className="rounded-lg border border-light-stone bg-white p-8 text-center">
                 <p className="text-base text-dark-text/50">
-                  Forum categories will appear here once the database is
-                  connected.
+                  {t.home.categoriesEmpty}
                 </p>
               </div>
             )}
@@ -237,16 +246,16 @@ export default async function HomePage() {
             {/* 1. Community Stats */}
             <div className="rounded-lg border border-light-stone bg-white p-5">
               <h3 className="font-heading text-xl font-semibold text-tuscan-brown">
-                Community Stats
+                {t.home.communityStats}
               </h3>
               <div className="mt-3 grid grid-cols-3 gap-3 text-center">
-                <StatBox label="Members" value={stats.members} />
-                <StatBox label="Threads" value={stats.threads} />
-                <StatBox label="Posts" value={stats.posts} />
+                <StatBox label={t.home.members} value={stats.members} />
+                <StatBox label={t.home.threads} value={stats.threads} />
+                <StatBox label={t.home.posts} value={stats.posts} />
               </div>
               {stats.newestMember && (
                 <p className="mt-3 text-sm text-dark-text/40">
-                  Newest member:{" "}
+                  {t.home.newestMember}{" "}
                   <Link
                     href={`/u/${stats.newestMember}`}
                     className="font-medium text-terracotta"
@@ -261,7 +270,7 @@ export default async function HomePage() {
             {popularThreads.length > 0 && (
               <div className="mt-4 rounded-lg border border-light-stone bg-white p-5">
                 <h3 className="font-heading text-xl font-semibold text-tuscan-brown">
-                  Popular Threads
+                  {t.home.popularThreads}
                 </h3>
                 <div className="mt-3 space-y-3">
                   {popularThreads.map((thread, index) => (
@@ -283,20 +292,20 @@ export default async function HomePage() {
                               backgroundColor: thread.category_color,
                             }}
                           >
-                            {thread.category_name}
+                            {categoryName({ slug: thread.category_slug, name: thread.category_name }, t)}
                           </span>
                           <span>
-                            {thread.view_count} views
+                            {fmt(t.home.views, { count: thread.view_count })}
                           </span>
                           <span>
-                            {thread.reply_count} replies
+                            {fmt(t.home.replies, { count: thread.reply_count })}
                           </span>
                           <span>
-                            {thread.like_count} likes
+                            {fmt(t.home.likes, { count: thread.like_count })}
                           </span>
                         </div>
                         <p className="mt-0.5 text-xs text-dark-text/30">
-                          by {thread.author_username}
+                          {fmt(t.home.by, { name: thread.author_username })}
                         </p>
                       </div>
                     </div>
@@ -308,7 +317,7 @@ export default async function HomePage() {
             {/* 3. Recent Activity */}
             <div className="mt-4 rounded-lg border border-light-stone bg-white p-5">
               <h3 className="font-heading text-xl font-semibold text-tuscan-brown">
-                Recent Activity
+                {t.home.recentActivity}
               </h3>
               {activities.length > 0 ? (
                 <div className="mt-3 space-y-3">
@@ -336,10 +345,10 @@ export default async function HomePage() {
                           {activity.type === "new_member" && (
                             <ActivityIcon type="member" />
                           )}
-                          {activity.text}
+                          {activityText(activity, t)}
                         </Link>
                         <p className="text-xs text-dark-text/30 mt-0.5">
-                          {formatRelativeTime(activity.created_at)}
+                          {formatRelativeTime(activity.created_at, locale)}
                         </p>
                       </div>
                     </div>
@@ -347,7 +356,7 @@ export default async function HomePage() {
                 </div>
               ) : (
                 <p className="mt-3 text-base text-dark-text/40">
-                  No recent activity yet.
+                  {t.home.noActivity}
                 </p>
               )}
             </div>
@@ -362,6 +371,24 @@ export default async function HomePage() {
       </div>
     </>
   );
+}
+
+function activityText(activity: ActivityItem, t: Messages): string {
+  const user = activity.username || t.home.someone;
+  if (activity.type === "new_member") {
+    return fmt(t.home.activityJoined, { user });
+  }
+  const title = activity.thread_title ?? t.home.aThread;
+  if (activity.type === "new_reply") {
+    return fmt(t.home.activityReplied, { user, title });
+  }
+  const category = activity.category_slug
+    ? categoryName(
+        { slug: activity.category_slug, name: activity.category_name ?? "" },
+        t
+      )
+    : t.home.aCategory;
+  return fmt(t.home.activityStarted, { user, title, category });
 }
 
 function StatBox({ label, value }: { label: string; value: number }) {
