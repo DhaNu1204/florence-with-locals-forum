@@ -30,6 +30,10 @@ export async function generateMetadata({
   return {
     title: category.name,
     description: category.description || `Browse discussions in ${category.name}`,
+    alternates: { canonical: `/c/${params.slug}` },
+    openGraph: {
+      images: [`/api/og?${new URLSearchParams({ title: category.name }).toString()}`],
+    },
   };
 }
 
