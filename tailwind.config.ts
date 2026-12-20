@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import typography from "@tailwindcss/typography";
 
 const config: Config = {
   content: [
@@ -29,8 +30,23 @@ const config: Config = {
       animation: {
         "cta-glow": "cta-glow 2s ease-in-out infinite",
       },
+      typography: {
+        DEFAULT: {
+          css: {
+            "--tw-prose-body": "#2C2C2C",
+            "--tw-prose-headings": "#5D4037",
+            "--tw-prose-links": "#C75B39",
+            "--tw-prose-bold": "#2C2C2C",
+            "--tw-prose-bullets": "#C75B39",
+            "--tw-prose-counters": "#5D4037",
+            "--tw-prose-quotes": "#5D4037",
+            "--tw-prose-quote-borders": "#C75B39",
+            "h2, h3, h4": { fontFamily: '"Playfair Display", Georgia, serif' },
+          },
+        },
+      },
     },
   },
-  plugins: [],
+  plugins: [typography],
 };
 export default config;
